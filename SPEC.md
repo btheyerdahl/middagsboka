@@ -65,6 +65,10 @@ Navigasjon nederst med fire faner: **I dag**, **Plan**, **Kartotek** og **Utvikl
 - I valget av rett vises først retter som passer dagtypen, så de andre. Retter som allerede er brukt i perioden er merket.
 - Diskret kostholdsstatus under planen.
 - Knappen **«Handleoversikt»** viser hoveddeler, tilbehør og grønt for perioden i tre grupper, sammenslått med antall («Laks ×2»), og har en kopier-knapp. Huskeliste, ikke komplett handleliste.
+  - Teller alle middager i perioden (ikke restedager og ute/annet). Sortert etter antall, så alfabetisk.
+  - Retter uten hoveddel, tilbehør og grønt vises under «Andre retter».
+  - Knappene «Kopier» og «Del …» (iPhonens delingsmeny, f.eks. til Notater eller Meldinger).
+  - «Handleoversikt» er hovedknappen nederst på Plan. «+ Ny periode» ligger under dagene.
 
 **Kartotek**
 - Liste over alle retter med søk og enkle filtre (hoveddelkategori, hverdag/helg).
@@ -149,6 +153,7 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 
 ## Endringslogg
 - 2026-12-15: Første versjon av spesifikasjonen.
+- 2026-12-15: Steg 5 ferdig (handleoversikt).
 - 2026-12-15: Steg 4 ferdig (skåring).
 - 2026-12-15: Steg 3 ferdig (plan og «I dag»).
 - 2026-12-15: Steg 1 og 2 ferdig (oppsett, kartotek og verdier).

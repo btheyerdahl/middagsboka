@@ -475,3 +475,12 @@ button.dagrad { cursor: pointer; }
 .stor-skaar .valgknapp { font-size: 2.6rem; min-height: 5rem; border-width: 3px; }
 .stor-skaar .valgknapp[aria-pressed="true"] { background: #fff; border-color: var(--salvie); box-shadow: 0 0 0 3px var(--salvie-lys); }
 .skaarkort-takk { font-size: 1.6rem; font-weight: 700; text-align: center; margin: 1rem 0; }
+
+/* ---------- Handleoversikt ---------- */
+
+.handlegruppe { margin-bottom: 1.2rem; }
+.handlegruppe h3 { font-size: 1.15rem; margin-bottom: 0.3rem; }
+.handleliste { margin: 0; padding: 0; list-style: none; background: var(--flate); border: 1px solid var(--kant); border-radius: var(--radius); }
+.handleliste li { padding: 0.6rem 1rem; border-bottom: 1px solid var(--kant); }
+.handleliste li:last-child { border-bottom: none; }
+.dagliste + .knapp.sekundaer { margin-top: 1rem; }

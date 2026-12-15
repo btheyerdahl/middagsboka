@@ -50,10 +50,10 @@ export function melding(tekst) {
 //   const ark = aapneArk({ tittel: 'Ny rett' });
 //   tegn(ark.kropp, ...);  tegn(ark.bunn, lagreKnapp);  ark.lukk();
 
-export function aapneArk({ tittel, vedLukk }) {
+export function aapneArk({ tittel, vedLukk, lukkTekst = 'Avbryt' }) {
   const kropp = el('div', { class: 'ark-kropp' });
   const bunn = el('div', { class: 'ark-bunn' });
-  const lukkKnapp = el('button', { type: 'button', class: 'knapp lenkeknapp', onclick: () => lukk() }, 'Avbryt');
+  const lukkKnapp = el('button', { type: 'button', class: 'knapp lenkeknapp', onclick: () => lukk() }, lukkTekst);
   const ark = el('div', { class: 'ark', role: 'dialog', 'aria-modal': 'true', 'aria-label': tittel },
     el('header', { class: 'ark-topp' }, lukkKnapp, el('h2', {}, tittel)),
     kropp,

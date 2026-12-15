@@ -11,6 +11,7 @@ import {
 import { kategori, normaliser } from '../modell.js';
 import { dagRad, dagInnhold, TYPER } from '../plandag.js';
 import { aapneRettskjema } from '../rettskjema.js';
+import { visHandleoversikt } from '../handleoversikt.js';
 
 const MAKS_DAGER = 28;
 
@@ -55,8 +56,11 @@ export function vis(beholder) {
           onclick: () => { valgtPeriodeId = neste.id; tegnSide(); },
         }, '›')),
       el('div', { class: 'dagliste' }, datoer.map((d) => dagRad(d, { vedTrykk: (dato) => velgMiddag(dato, periode) }))),
+      el('button', { type: 'button', class: 'knapp bred sekundaer', onclick: () => periodeskjema() }, '+ Ny periode'),
       el('div', { class: 'handlingsrad' },
-        el('button', { type: 'button', class: 'knapp primaer', onclick: () => periodeskjema() }, '+ Ny periode')));
+        el('button', {
+          type: 'button', class: 'knapp primaer', onclick: () => visHandleoversikt(periode),
+        }, '🛒 Handleoversikt')));
   }
 
   tegnPaaNytt = tegnSide;
