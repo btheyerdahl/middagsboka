@@ -157,7 +157,7 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 *(Godkjent 2026-12-15.)*
 
 - **Firestore-struktur:** seks samlinger på toppnivå: `verdier` (ingrediensene; navnet er beholdt fra før), `kategorier` (egne ingredienskategorier), `retter`, `plan` (dokument-ID = dato, `2026-12-15`), `perioder`, `unntak`. Retter peker på ingredienser med ID, slik at en ingrediens kan få nytt navn uten at rettene må endres.
-- **Sikkerhetsregler:** bare den ene felles kontoen (sjekkes med bruker-ID) kan lese og skrive. Det er strengere enn «alle innloggede», fordi hvem som helst ellers kunne opprettet en egen konto og fått tilgang.
+- **Sikkerhetsregler:** bare familiens kontoer (sjekkes med bruker-ID, i dag to) kan lese og skrive. Ny konto = legg til bruker-ID-en i `firestore.rules` og lim reglene inn i Firebase. Det er strengere enn «alle innloggede», fordi hvem som helst ellers kunne opprettet en egen konto og fått tilgang.
 - **Hvorfor Firebase-konfigurasjonen ikke er hemmelig:** den sier bare *hvilket* prosjekt appen snakker med, omtrent som en adresse. Det er sikkerhetsreglene og passordet som bestemmer hvem som slipper inn.
 - **Uke:** mandag–søndag. **Snitt** = antall middager i kategorien ÷ antall planlagte dager (utenom unntaksperioder) × 7. Restedager og ute/annet gir ingen kategori.
 - **«Ett steg bedre»:** for det vi vil ha mer av (fisk, fet fisk, vegetar): snittet rundet opp til neste hele tall, men ikke over øvre referanse. For det vi vil ha mindre av (rødt, bearbeidet): rundet ned, men ikke under referansen. Er vi allerede innenfor kostrådene, er målet å holde nivået.
@@ -180,6 +180,7 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 - 2026-12-15: Steg 9 ferdig (unntaksperioder og sikkerhetskopi). Første versjon er komplett.
 - 2026-12-15: Versjon 1.1: hovedingrediens + så mange ingredienser man vil, felles ingredienskategorier (også egne), handleoversikt etter kategori.
 - 2026-12-15: Versjon 1.2: kategori velges i nedtrekksliste, og kan endres direkte fra rett-skjemaet.
+- 2026-12-15: Sikkerhetsreglene slipper inn to kontoer (felles konto og kona sin).
 - 2026-12-15: Versjon 1.0: versjonsnummer på filene og i Innstillinger.
 - 2026-12-15: Steg 8 ferdig (utvikling).
 - 2026-12-15: Steg 7 ferdig (kostholdsstatus og mål i forslag).

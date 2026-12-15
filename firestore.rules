@@ -1,13 +1,16 @@
 rules_version = '2';
 
 // Sikkerhetsregler for Middagsboka.
-// Bare den felles kontoen slipper inn. Bruker-ID-en under er kontoens «User UID»
+// Bare familiens kontoer slipper inn. Bruker-ID-ene under er kontoenes «User UID»
 // fra Firebase-konsollen (Authentication → Users).
 
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{dokument=**} {
-      allow read, write: if request.auth != null && request.auth.uid == 'qvU40GFpPKNTDSztWGLlNHWhN0g2';
+      allow read, write: if request.auth != null && request.auth.uid in [
+        'qvU40GFpPKNTDSztWGLlNHWhN0g2', // felles konto
+        '3OHQDpnCnkbT6I5hPSegz4bIZdn1'  // kona sin konto
+      ];
     }
   }
 }
