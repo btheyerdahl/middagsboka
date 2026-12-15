@@ -168,11 +168,13 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 - **Sikkerhetskopi:** én JSON-fil (`middagsboka-ÅÅÅÅ-MM-DD.json`) med alle samlinger. På iPhone åpnes delingsmenyen («Arkiver i Filer»), ellers lastes filen ned. Det finnes ingen import i v1; filen er en kopi for sikkerhets skyld.
 - **Perioder:** `perioder/{id}`: start, slutt. **Plan:** `plan/{dato}`: type (`middag`|`rest`|`ute`), rettId.
 - **Grafer:** tegnes som enkel SVG, uten diagrambibliotek. Én stolpe per uke (ISO-uke, mandag–søndag), valgbart tidsrom 3 mnd / 6 mnd / 1 år (huskes på telefonen). Fisk vises som stablet stolpe (fet mørk blå, mager lys blå). En uke regnes som unntak når minst 4 av dagene er i en unntaksperiode; den vises som grått felt uten stolpe. Trykk på en uke viser tallene. «Vis som tabell» viser de samme tallene i tekst.
+- **Versjonsnummer:** alle lokale filer lastes med «?v=<versjon>», så telefonen ikke kan blande gamle og nye filer. Før hver publisering kjøres `node verktoy/sett-versjon.mjs <ny versjon>`. Versjonen vises nederst i Innstillinger.
 - **Service worker:** ikke i første versjon (unngår problemer med at telefonen viser en gammel versjon). Kan legges til senere for å åpne appen helt uten nett.
 
 ## Endringslogg
 - 2026-12-15: Første versjon av spesifikasjonen.
 - 2026-12-15: Steg 9 ferdig (unntaksperioder og sikkerhetskopi). Første versjon er komplett.
+- 2026-12-15: Versjon 1.0: versjonsnummer på filene og i Innstillinger.
 - 2026-12-15: Steg 8 ferdig (utvikling).
 - 2026-12-15: Steg 7 ferdig (kostholdsstatus og mål i forslag).
 - 2026-12-15: Steg 6 ferdig (forslag).

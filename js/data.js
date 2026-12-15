@@ -9,9 +9,9 @@
 import {
   db, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp,
   feilmelding,
-} from './firebase.js';
-import { normaliser, pentNavn, RETTFELT } from './modell.js';
-import { idag, datoerMellom } from './dato.js';
+} from './firebase.js?v=1.0';
+import { normaliser, pentNavn, RETTFELT } from './modell.js?v=1.0';
+import { idag, datoerMellom } from './dato.js?v=1.0';
 
 const SAMLINGER = ['verdier', 'retter', 'plan', 'perioder', 'unntak'];
 

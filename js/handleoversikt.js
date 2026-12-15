@@ -1,10 +1,10 @@
 // Handleoversikt for en periode: hoveddeler, tilbehør og grønt, slått sammen med antall.
 // Ment som huskeliste, ikke som en komplett handleliste.
 
-import { el, tegn, aapneArk, melding } from './ui.js';
-import { hentPlandag, hentRett, hentVerdi } from './data.js';
-import { FELT, RETTFELT } from './modell.js';
-import { datoerMellom, periodeTekst } from './dato.js';
+import { el, tegn, aapneArk, melding } from './ui.js?v=1.0';
+import { hentPlandag, hentRett, hentVerdi } from './data.js?v=1.0';
+import { FELT, RETTFELT } from './modell.js?v=1.0';
+import { datoerMellom, periodeTekst } from './dato.js?v=1.0';
 
 // Gir [{ felt, navn, linjer: [{ navn, antall }] }] for perioden.
 export function lagHandleoversikt(periode) {

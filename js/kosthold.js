@@ -3,8 +3,8 @@
 // Tonen er viktigst: appen roser når det går bedre enn vanlig, og sier ellers ingenting.
 // Ingen advarsler, ingen røde tall.
 
-import { hentPlandag, hentRett, hentVerdi, hentPlan, unntakFor } from './data.js';
-import { datoerMellom, leggTilDager, antallDager } from './dato.js';
+import { hentPlandag, hentRett, hentVerdi, hentPlan, unntakFor } from './data.js?v=1.0';
+import { datoerMellom, leggTilDager, antallDager } from './dato.js?v=1.0';
 
 // Helsedirektoratets råd, per uke.
 //   mer:    vi vil gjerne ha mer, opp til «til»

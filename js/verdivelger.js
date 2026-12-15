@@ -13,9 +13,9 @@
 //   { ny: { navn, fullkorn } }    – nytt tilbehør
 //   { ny: { navn } }              – nytt grønt
 
-import { el, tegn } from './ui.js';
-import { hentVerdier, hentVerdi, finnVerdiMedNavn } from './data.js';
-import { KATEGORIER, kategori, normaliser } from './modell.js';
+import { el, tegn } from './ui.js?v=1.0';
+import { hentVerdier, hentVerdi, finnVerdiMedNavn } from './data.js?v=1.0';
+import { KATEGORIER, kategori, normaliser } from './modell.js?v=1.0';
 
 const MAKS_FORSLAG = 6;
 

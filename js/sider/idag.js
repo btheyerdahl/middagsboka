@@ -1,11 +1,11 @@
 // «I dag» (startsiden): dagens middag stort og tydelig, kortet for å skåre gårsdagens middag,
 // og resten av perioden.
 
-import { el, tegn } from '../ui.js';
-import { abonner, erLastet, periodeForDato, aktuellPeriode } from '../data.js';
-import { idag, pentDato, merkedag, datoerMellom, periodeTekst } from '../dato.js';
-import { dagInnhold, dagRad } from '../plandag.js';
-import { skaarkort } from '../skaarkort.js';
+import { el, tegn } from '../ui.js?v=1.0';
+import { abonner, erLastet, periodeForDato, aktuellPeriode } from '../data.js?v=1.0';
+import { idag, pentDato, merkedag, datoerMellom, periodeTekst } from '../dato.js?v=1.0';
+import { dagInnhold, dagRad } from '../plandag.js?v=1.0';
+import { skaarkort } from '../skaarkort.js?v=1.0';
 
 export function vis(beholder) {
   function tegnSide() {

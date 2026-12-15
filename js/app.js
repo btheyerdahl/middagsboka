@@ -1,14 +1,14 @@
 // Startpunktet for appen: innlogging, fanene nederst og bytte mellom sider.
 
-import { el, tegn, melding } from './ui.js';
-import { startSynk, stoppSynk } from './data.js';
-import { erKonfigurert, naarInnloggingEndres, loggInn, feilmelding } from './firebase.js';
-import * as idag from './sider/idag.js';
-import * as plan from './sider/plan.js';
-import * as kartotek from './sider/kartotek.js';
-import * as utvikling from './sider/utvikling.js';
-import * as innstillinger from './sider/innstillinger.js';
-import * as verdier from './sider/verdier.js';
+import { el, tegn, melding } from './ui.js?v=1.0';
+import { startSynk, stoppSynk } from './data.js?v=1.0';
+import { erKonfigurert, naarInnloggingEndres, loggInn, feilmelding } from './firebase.js?v=1.0';
+import * as idag from './sider/idag.js?v=1.0';
+import * as plan from './sider/plan.js?v=1.0';
+import * as kartotek from './sider/kartotek.js?v=1.0';
+import * as utvikling from './sider/utvikling.js?v=1.0';
+import * as innstillinger from './sider/innstillinger.js?v=1.0';
+import * as verdier from './sider/verdier.js?v=1.0';
 
 // Fanene nederst. Innstillinger nås fra tannhjulet øverst.
 const FANER = [

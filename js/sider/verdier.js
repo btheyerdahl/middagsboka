@@ -1,12 +1,12 @@
 // «Verdier»: hoveddeler, tilbehør og grønt. Her kan man rette navn, kategori og fullkorn,
 // og slette verdier som ingen retter bruker.
 
-import { el, tegn, aapneArk, knapperad, melding } from '../ui.js';
+import { el, tegn, aapneArk, knapperad, melding } from '../ui.js?v=1.0';
 import {
   abonner, erLastet, hentVerdier, antallRetterMedVerdi, finnVerdiMedNavn, oppdaterVerdi, slettVerdi,
-} from '../data.js';
-import { FELT, KATEGORIER } from '../modell.js';
-import { verdiMerke } from '../verdivelger.js';
+} from '../data.js?v=1.0';
+import { FELT, KATEGORIER } from '../modell.js?v=1.0';
+import { verdiMerke } from '../verdivelger.js?v=1.0';
 
 export function vis(beholder) {
   const innhold = el('div');

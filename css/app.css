@@ -551,3 +551,4 @@ button.dagrad { cursor: pointer; }
 .navneforslag { margin: -0.4rem 0 1.1rem; }
 .merke.unntak-merke { background: #E9E6E2; color: var(--tekst); }
 .kort .kort.liste { margin-bottom: 0.8rem; }
+.versjon { text-align: center; margin-top: 1rem; }

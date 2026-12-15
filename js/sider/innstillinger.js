@@ -1,15 +1,16 @@
 // «Innstillinger»: unntaksperioder, sikkerhetskopi (eksport), forbindelsestest og utlogging.
 
-import { el, tegn, aapneArk, melding } from '../ui.js';
+import { el, tegn, aapneArk, melding } from '../ui.js?v=1.0';
 import {
   db, doc, setDoc, onSnapshot, serverTimestamp, loggUt, innloggetBruker, feilmelding,
-} from '../firebase.js';
+} from '../firebase.js?v=1.0';
 import {
   abonner, erLastet, hentUnntak, lagreUnntak, slettUnntak, eksporter,
-} from '../data.js';
+} from '../data.js?v=1.0';
 import {
   idag, leggTilDager, periodeTekst, antallDager, pentDato, merkedagerForAar,
-} from '../dato.js';
+} from '../dato.js?v=1.0';
+import { VERSJON } from '../versjon.js?v=1.0';
 
 export function vis(beholder) {
   const unntaksliste = el('div');
@@ -86,7 +87,8 @@ export function vis(beholder) {
     el('section', { class: 'kort' },
       el('h2', {}, 'Konto'),
       el('p', {}, `Innlogget som ${bruker ? bruker.email : '–'}`),
-      el('button', { type: 'button', class: 'knapp', onclick: () => loggUt() }, 'Logg ut')));
+      el('button', { type: 'button', class: 'knapp', onclick: () => loggUt() }, 'Logg ut')),
+    el('p', { class: 'hjelpetekst versjon' }, `Middagsboka versjon ${VERSJON}`));
 
   const stoppData = abonner(tegnUnntak);
   return () => { stoppTest(); stoppData(); };

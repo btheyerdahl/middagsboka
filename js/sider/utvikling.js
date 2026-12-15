@@ -4,10 +4,10 @@
 //
 // Grafene tegnes som SVG, uten diagrambibliotek.
 
-import { el, tegn, knapperad } from '../ui.js';
-import { abonner, erLastet, unntakFor } from '../data.js';
-import { tell } from '../kosthold.js';
-import { idag, ukestart, leggTilDager, datoerMellom, ukenummer, periodeTekst } from '../dato.js';
+import { el, tegn, knapperad } from '../ui.js?v=1.0';
+import { abonner, erLastet, unntakFor } from '../data.js?v=1.0';
+import { tell } from '../kosthold.js?v=1.0';
+import { idag, ukestart, leggTilDager, datoerMellom, ukenummer, periodeTekst } from '../dato.js?v=1.0';
 
 const SVG = 'http://www.w3.org/2000/svg';
 

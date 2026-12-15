@@ -1,19 +1,19 @@
 // «Plan»: planleggingsperioder og middagene i dem.
 
-import { el, tegn, aapneArk, melding, knapperad } from '../ui.js';
+import { el, tegn, aapneArk, melding, knapperad } from '../ui.js?v=1.0';
 import {
   abonner, erLastet, hentPerioder, hentPeriode, aktuellPeriode, lagrePeriode, slettPeriode,
   hentPlandag, lagrePlandag, lagrePlandager, slettPlandag, byttPlandager, hentRetter, hentVerdi, historikk,
-} from '../data.js';
-import { foreslaaPeriode, foreslaaDag } from '../forslag.js';
-import { status, periodemaal, snitt, ukemaal, KOSTRAAD, SNITT_UKER } from '../kosthold.js';
+} from '../data.js?v=1.0';
+import { foreslaaPeriode, foreslaaDag } from '../forslag.js?v=1.0';
+import { status, periodemaal, snitt, ukemaal, KOSTRAAD, SNITT_UKER } from '../kosthold.js?v=1.0';
 import {
   idag, leggTilDager, datoerMellom, pentDato, kortDato, periodeTekst, antallDager, dagtype, merkedag,
-} from '../dato.js';
-import { kategori, normaliser } from '../modell.js';
-import { dagRad, dagInnhold, TYPER } from '../plandag.js';
-import { aapneRettskjema } from '../rettskjema.js';
-import { visHandleoversikt } from '../handleoversikt.js';
+} from '../dato.js?v=1.0';
+import { kategori, normaliser } from '../modell.js?v=1.0';
+import { dagRad, dagInnhold, TYPER } from '../plandag.js?v=1.0';
+import { aapneRettskjema } from '../rettskjema.js?v=1.0';
+import { visHandleoversikt } from '../handleoversikt.js?v=1.0';
 
 const MAKS_DAGER = 28;
 
