@@ -1,10 +1,11 @@
 // «Plan»: planleggingsperioder og middagene i dem.
 
-import { el, tegn, aapneArk, melding } from '../ui.js';
+import { el, tegn, aapneArk, melding, knapperad } from '../ui.js';
 import {
   abonner, erLastet, hentPerioder, hentPeriode, aktuellPeriode, lagrePeriode, slettPeriode,
-  hentPlandag, lagrePlandag, slettPlandag, byttPlandager, hentRetter, hentVerdi, historikk,
+  hentPlandag, lagrePlandag, lagrePlandager, slettPlandag, byttPlandager, hentRetter, hentVerdi, historikk,
 } from '../data.js';
+import { foreslaaPeriode, foreslaaDag } from '../forslag.js';
 import {
   idag, leggTilDager, datoerMellom, pentDato, kortDato, periodeTekst, antallDager, dagtype, merkedag,
 } from '../dato.js';
@@ -19,6 +20,46 @@ const MAKS_DAGER = 28;
 let valgtPeriodeId = null;
 // Tegner siden på nytt (settes når siden vises).
 let tegnPaaNytt = () => {};
+
+// Vekting for forslag: 'balansert' | 'voksne' | 'barn'. Huskes på telefonen.
+let vekting = localStorage.getItem('middagsboka-vekting') || 'balansert';
+
+// Kostholdsmålet for perioden. Kobles på i steg 7.
+function kostholdsmaal() {
+  return null;
+}
+
+function foreslaaTommeDager(periode) {
+  if (hentRetter().length === 0) {
+    melding('Legg inn noen retter i kartoteket først');
+    return;
+  }
+  const nye = foreslaaPeriode(periode, { vekting, mal: kostholdsmaal(periode) });
+  if (nye.size === 0) {
+    melding('Ingen tomme dager å fylle fra i dag og framover');
+    return;
+  }
+  lagrePlandager(nye);
+  melding(nye.size === 1 ? 'Foreslo middag for 1 dag' : `Foreslo middag for ${nye.size} dager`);
+}
+
+function nyttForslag(periode, dato) {
+  const rett = foreslaaDag(periode, dato, { vekting, mal: kostholdsmaal(periode) });
+  if (!rett) {
+    melding('Fant ingen andre retter som passer denne dagen');
+    return;
+  }
+  lagrePlandag(dato, { type: 'middag', rettId: rett.id });
+}
+
+function forslagsknapp(periode, dato) {
+  const p = hentPlandag(dato);
+  if (p && p.type !== 'middag') return null; // ikke på restedager og ute/annet
+  return el('button', {
+    type: 'button', class: 'forslagsknapp', 'aria-label': `Nytt forslag for ${pentDato(dato)}`,
+    onclick: () => nyttForslag(periode, dato),
+  }, '🔄');
+}
 
 export function vis(beholder) {
   function tegnSide() {
@@ -55,12 +96,30 @@ export function vis(beholder) {
           type: 'button', class: 'ikonknapp pil', 'aria-label': 'Neste periode', disabled: !neste,
           onclick: () => { valgtPeriodeId = neste.id; tegnSide(); },
         }, '›')),
-      el('div', { class: 'dagliste' }, datoer.map((d) => dagRad(d, { vedTrykk: (dato) => velgMiddag(dato, periode) }))),
+      el('div', { class: 'vektingsrad' },
+        el('p', { class: 'etikett' }, 'Forslag tar mest hensyn til'),
+        knapperad({
+          etikett: 'Vekting for forslag',
+          verdi: vekting,
+          valg: [
+            { id: 'balansert', etikett: 'Alle' },
+            { id: 'voksne', etikett: 'Voksne' },
+            { id: 'barn', etikett: 'Barn' },
+          ],
+          vedEndring: (ny) => { vekting = ny; localStorage.setItem('middagsboka-vekting', ny); },
+        }).node),
+      el('div', { class: 'dagliste' }, datoer.map((d) => dagRad(d, {
+        vedTrykk: (dato) => velgMiddag(dato, periode),
+        ekstra: forslagsknapp(periode, d),
+      }))),
       el('button', { type: 'button', class: 'knapp bred sekundaer', onclick: () => periodeskjema() }, '+ Ny periode'),
       el('div', { class: 'handlingsrad' },
         el('button', {
-          type: 'button', class: 'knapp primaer', onclick: () => visHandleoversikt(periode),
-        }, '🛒 Handleoversikt')));
+          type: 'button', class: 'knapp primaer', onclick: () => foreslaaTommeDager(periode),
+        }, '✨ Foreslå'),
+        el('button', {
+          type: 'button', class: 'knapp', onclick: () => visHandleoversikt(periode),
+        }, 'Handleoversikt')));
   }
 
   tegnPaaNytt = tegnSide;

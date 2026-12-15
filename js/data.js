@@ -258,6 +258,15 @@ export function lagrePlandag(dato, data) {
   send(setDoc(doc(db, 'plan', dato), { type: data.type, rettId: data.rettId || null, endret: serverTimestamp() }));
 }
 
+// Lagrer flere middager på én gang. retter: Map(dato -> rett)
+export function lagrePlandager(retter) {
+  const batch = writeBatch(db);
+  for (const [dato, rett] of retter) {
+    batch.set(doc(db, 'plan', dato), { type: 'middag', rettId: rett.id, endret: serverTimestamp() });
+  }
+  send(batch.commit());
+}
+
 // Skårkortet for en dag er ferdig (skåret eller lukket). Lagres på dagen, så det forsvinner på begge telefonene.
 export function avsluttSkaarkort(dato) {
   send(updateDoc(doc(db, 'plan', dato), { skaarkort: 'ferdig' }));

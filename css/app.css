@@ -484,3 +484,22 @@ button.dagrad { cursor: pointer; }
 .handleliste li { padding: 0.6rem 1rem; border-bottom: 1px solid var(--kant); }
 .handleliste li:last-child { border-bottom: none; }
 .dagliste + .knapp.sekundaer { margin-top: 1rem; }
+
+/* ---------- Forslag ---------- */
+
+.vektingsrad { margin-bottom: 0.9rem; }
+.vektingsrad .etikett { font-size: 0.95rem; }
+.vektingsrad .valgknapp { min-height: 2.75rem; padding: 0.3rem 0.6rem; }
+.dagrad-ramme { display: flex; gap: 0.4rem; align-items: stretch; }
+.dagrad-ramme .dagrad { flex: 1; min-width: 0; }
+.forslagsknapp {
+  flex: 0 0 auto;
+  width: var(--trykkflate);
+  font-size: 1.3rem;
+  background: var(--flate);
+  border: 2px solid var(--kant);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.handlingsrad .knapp:not(.primaer) { background: var(--flate); }
+.handlingsrad .knapp { white-space: nowrap; padding-left: 0.8rem; padding-right: 0.8rem; }

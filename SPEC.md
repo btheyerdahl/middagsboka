@@ -95,7 +95,16 @@ For hver tom dag velges en rett fra kartoteket som passer dagtypen (hverdag → 
 4. **Variasjon**: ingen rett to ganger i samme periode, ikke samme tilbehør to dager på rad, og ikke samme hoveddelkategori mange dager på rad.
 5. **Litt tilfeldighet**, slik at forslagene ikke blir like hver gang.
 
-Logikken holdes enkel, med alle vekter samlet på ett sted (`js/forslag.js`).
+Logikken holdes enkel, med alle vekter samlet på ett sted (`VEKTER` øverst i `js/forslag.js`).
+
+Detaljer:
+- «Foreslå» fyller bare tomme dager **fra i dag og framover**. Hver dag har en 🔄-knapp for nytt forslag (ikke på restedager og ute/annet). Nytt forslag velger aldri den retten som står der fra før.
+- Vektingsbryteren heter «Alle | Voksne | Barn» (= balansert | voksne | barn) og huskes på telefonen.
+- Skår gir poeng: 😍 3, 👌 1, 👎 −5. Vekting balansert 50/50, voksne/barn 80/20. I helgene ganges preferansen med 1,5.
+- Tid siden sist: ett poeng per 14 dager, maks 3. Aldri spist: 1,5.
+- Variasjon: samme rett i perioden −20 (brukes bare hvis det ikke finnes andre), samme tilbehør dagen før/etter −6, samme hoveddelkategori dagen før −1, to dager før −5.
+- Tilfeldighet: 0–1,5 poeng.
+- Kostholdsmål: +2,5 på hverdag / +0,75 i helg for kategorier vi trenger mer av, tilsvarende minus for det vi har nok av (kobles på i steg 7).
 
 ## Kosthold: tonen er viktigst
 Appen skal hjelpe, ikke kjefte. Ingen røde varsler, ingen advarsler og ingen moralisering.
@@ -153,6 +162,7 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 
 ## Endringslogg
 - 2026-12-15: Første versjon av spesifikasjonen.
+- 2026-12-15: Steg 6 ferdig (forslag).
 - 2026-12-15: Steg 5 ferdig (handleoversikt).
 - 2026-12-15: Steg 4 ferdig (skåring).
 - 2026-12-15: Steg 3 ferdig (plan og «I dag»).

@@ -27,7 +27,8 @@ export function dagInnhold(dato) {
 }
 
 // Én rad i en liste over dager. Helg og helligdager får varm bakgrunn, i dag får kant.
-export function dagRad(dato, { vedTrykk } = {}) {
+// ekstra: en knapp som vises til høyre for raden (f.eks. «nytt forslag»).
+export function dagRad(dato, { vedTrykk, ekstra } = {}) {
   const innhold = dagInnhold(dato);
   const m = merkedag(dato);
   const erIdag = dato === idag();
@@ -49,8 +50,8 @@ export function dagRad(dato, { vedTrykk } = {}) {
         innhold.tittel),
       innhold.deler && el('span', { class: 'dagrad-deler' }, innhold.deler)),
   ];
-  if (vedTrykk) {
-    return el('button', { type: 'button', class: klasser.join(' '), onclick: () => vedTrykk(dato) }, barn);
-  }
-  return el('div', { class: klasser.join(' ') }, barn);
+  const rad = vedTrykk
+    ? el('button', { type: 'button', class: klasser.join(' '), onclick: () => vedTrykk(dato) }, barn)
+    : el('div', { class: klasser.join(' ') }, barn);
+  return ekstra ? el('div', { class: 'dagrad-ramme' }, rad, ekstra) : rad;
 }
