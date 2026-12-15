@@ -181,6 +181,7 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 - 2026-12-15: Versjon 1.1: hovedingrediens + så mange ingredienser man vil, felles ingredienskategorier (også egne), handleoversikt etter kategori.
 - 2026-12-15: Versjon 1.2: kategori velges i nedtrekksliste, og kan endres direkte fra rett-skjemaet.
 - 2026-12-15: Sikkerhetsreglene slipper inn to kontoer (felles konto og kona sin).
+- 2026-12-15: Versjon 1.3: Innstillinger viser kontoens bruker-ID, så den kan sammenlignes med sikkerhetsreglene.
 - 2026-12-15: Versjon 1.0: versjonsnummer på filene og i Innstillinger.
 - 2026-12-15: Steg 8 ferdig (utvikling).
 - 2026-12-15: Steg 7 ferdig (kostholdsstatus og mål i forslag).

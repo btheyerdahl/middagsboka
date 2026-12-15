@@ -1,9 +1,9 @@
 // Handleoversikt for en periode: alle ingredienser, gruppert etter kategori, med antall.
 // Ment som huskeliste, ikke som en komplett handleliste.
 
-import { el, tegn, aapneArk, melding } from './ui.js?v=1.2';
-import { hentPlandag, hentRett, rettIngredienser, hentKategorier, hentKategori } from './data.js?v=1.2';
-import { datoerMellom, periodeTekst } from './dato.js?v=1.2';
+import { el, tegn, aapneArk, melding } from './ui.js?v=1.3';
+import { hentPlandag, hentRett, rettIngredienser, hentKategorier, hentKategori } from './data.js?v=1.3';
+import { datoerMellom, periodeTekst } from './dato.js?v=1.3';
 
 // Gir { grupper: [{ navn, linjer: [{ navn, antall }] }], utenDeler: [rettnavn] } for perioden.
 export function lagHandleoversikt(periode) {

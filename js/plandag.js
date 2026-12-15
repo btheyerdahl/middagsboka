@@ -1,10 +1,10 @@
 // Felles visning av én dag i planen. Brukes på «Plan» og «I dag».
 
-import { el } from './ui.js?v=1.2';
-import { hentPlandag, hentRett, unntakFor, rettIngredienser } from './data.js?v=1.2';
-import { rettKategori } from './kosthold.js?v=1.2';
-import { kategori } from './modell.js?v=1.2';
-import { idag, ukedag, kortDato, merkedag, dagtype } from './dato.js?v=1.2';
+import { el } from './ui.js?v=1.3';
+import { hentPlandag, hentRett, unntakFor, rettIngredienser } from './data.js?v=1.3';
+import { rettKategori } from './kosthold.js?v=1.3';
+import { kategori } from './modell.js?v=1.3';
+import { idag, ukedag, kortDato, merkedag, dagtype } from './dato.js?v=1.3';
 
 export const TYPER = {
   rest: { navn: 'Restedag', emoji: '🥡' },

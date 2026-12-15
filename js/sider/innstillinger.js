@@ -1,16 +1,16 @@
 // «Innstillinger»: unntaksperioder, sikkerhetskopi (eksport), forbindelsestest og utlogging.
 
-import { el, tegn, aapneArk, melding } from '../ui.js?v=1.2';
+import { el, tegn, aapneArk, melding } from '../ui.js?v=1.3';
 import {
   db, doc, setDoc, onSnapshot, serverTimestamp, loggUt, innloggetBruker, feilmelding,
-} from '../firebase.js?v=1.2';
+} from '../firebase.js?v=1.3';
 import {
   abonner, erLastet, hentUnntak, lagreUnntak, slettUnntak, eksporter,
-} from '../data.js?v=1.2';
+} from '../data.js?v=1.3';
 import {
   idag, leggTilDager, periodeTekst, antallDager, pentDato, merkedagerForAar,
-} from '../dato.js?v=1.2';
-import { VERSJON } from '../versjon.js?v=1.2';
+} from '../dato.js?v=1.3';
+import { VERSJON } from '../versjon.js?v=1.3';
 
 export function vis(beholder) {
   const unntaksliste = el('div');
@@ -87,6 +87,8 @@ export function vis(beholder) {
     el('section', { class: 'kort' },
       el('h2', {}, 'Konto'),
       el('p', {}, `Innlogget som ${bruker ? bruker.email : '–'}`),
+      // Bruker-ID-en må stå i sikkerhetsreglene (firestore.rules) for at kontoen skal få tilgang.
+      bruker && el('p', { class: 'hjelpetekst bruker-id' }, 'Bruker-ID: ', el('span', { class: 'kode' }, bruker.uid)),
       el('button', { type: 'button', class: 'knapp', onclick: () => loggUt() }, 'Logg ut')),
     el('p', { class: 'hjelpetekst versjon' }, `Middagsboka versjon ${VERSJON}`));
 

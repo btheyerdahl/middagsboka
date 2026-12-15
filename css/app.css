@@ -594,3 +594,4 @@ button.dagrad { cursor: pointer; }
 .brikke-hjelp { flex-basis: 100%; margin: 0.1rem 0 0; font-size: 0.95rem; }
 .kategori-naa { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 .verdisporsmaal .kategorivelger + .knapp { margin-top: 0.6rem; }
+.bruker-id .kode { font-family: ui-monospace, Menlo, monospace; font-size: 0.95rem; color: var(--tekst); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }

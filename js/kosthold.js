@@ -5,9 +5,9 @@
 
 import {
   hentPlandag, hentRett, hentVerdi, hentPlan, unntakFor, rettIngredienser, hentKategori,
-} from './data.js?v=1.2';
-import { FISK_OG_KJOTT } from './modell.js?v=1.2';
-import { datoerMellom, leggTilDager, antallDager } from './dato.js?v=1.2';
+} from './data.js?v=1.3';
+import { FISK_OG_KJOTT } from './modell.js?v=1.3';
+import { datoerMellom, leggTilDager, antallDager } from './dato.js?v=1.3';
 
 // Helsedirektoratets råd, per uke.
 //   mer:    vi vil gjerne ha mer, opp til «til»

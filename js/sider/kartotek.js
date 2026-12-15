@@ -1,11 +1,11 @@
 // «Kartotek»: alle retter, med søk og enkle filtre.
 
-import { el, tegn } from '../ui.js?v=1.2';
-import { abonner, erLastet, hentRetter, historikk, rettIngredienser } from '../data.js?v=1.2';
-import { rettKategori } from '../kosthold.js?v=1.2';
-import { KATEGORIER, kategori, skaarEmoji, normaliser } from '../modell.js?v=1.2';
-import { kortDato } from '../dato.js?v=1.2';
-import { aapneRettskjema } from '../rettskjema.js?v=1.2';
+import { el, tegn } from '../ui.js?v=1.3';
+import { abonner, erLastet, hentRetter, historikk, rettIngredienser } from '../data.js?v=1.3';
+import { rettKategori } from '../kosthold.js?v=1.3';
+import { KATEGORIER, kategori, skaarEmoji, normaliser } from '../modell.js?v=1.3';
+import { kortDato } from '../dato.js?v=1.3';
+import { aapneRettskjema } from '../rettskjema.js?v=1.3';
 
 // Filtrene huskes mens appen er åpen, også om man bytter fane.
 const filter = { sok: '', kategori: null, dagtype: null };

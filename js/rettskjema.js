@@ -2,13 +2,13 @@
 //
 //   aapneRettskjema({ rettId, startNavn, vedLagret: (id) => ... })
 
-import { el, tegn, aapneArk, knapperad, melding } from './ui.js?v=1.2';
-import { ingrediensvelger } from './verdivelger.js?v=1.2';
+import { el, tegn, aapneArk, knapperad, melding } from './ui.js?v=1.3';
+import { ingrediensvelger } from './verdivelger.js?v=1.3';
 import {
   hentRett, hentRetter, lagreRett, slettRett, historikk, antallIPlan,
-} from './data.js?v=1.2';
-import { SKAAR, PASSER, normaliser } from './modell.js?v=1.2';
-import { kortDato } from './dato.js?v=1.2';
+} from './data.js?v=1.3';
+import { SKAAR, PASSER, normaliser } from './modell.js?v=1.3';
+import { kortDato } from './dato.js?v=1.3';
 
 export function skaarvelger({ verdi, etikett, vedEndring }) {
   return knapperad({
