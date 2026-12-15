@@ -165,11 +165,12 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 - **Felter i databasen:** `verdier/{id}`: navn, felt (`hoveddel`|`tilbehor`|`gront`), kategori (`fet_fisk`|`mager_fisk`|`rodt_kjott`|`hvitt_kjott`|`bearbeidet_kjott`|`vegetar`), fullkorn (true/false). `retter/{id}`: navn, hoveddelId, tilbehorId, grontId, passer (`hverdag`|`helg`|`begge`), skarVoksne og skarBarn (`nei`|`ok`|`elsker`|null), lenke, notat. Navn og emojier for kategorier og skår står i `js/modell.js`.
 - **Nye verdier** lagres sammen med retten (i samme operasjon), så det blir ikke liggende igjen verdier fra skjema som ble avbrutt. Navn sammenlignes uten store/små bokstaver; første bokstav gjøres stor.
 - **Perioder:** `perioder/{id}`: start, slutt. **Plan:** `plan/{dato}`: type (`middag`|`rest`|`ute`), rettId.
-- **Grafer:** tegnes som enkel SVG, uten diagrambibliotek.
+- **Grafer:** tegnes som enkel SVG, uten diagrambibliotek. Én stolpe per uke (ISO-uke, mandag–søndag), valgbart tidsrom 3 mnd / 6 mnd / 1 år (huskes på telefonen). Fisk vises som stablet stolpe (fet mørk blå, mager lys blå). En uke regnes som unntak når minst 4 av dagene er i en unntaksperiode; den vises som grått felt uten stolpe. Trykk på en uke viser tallene. «Vis som tabell» viser de samme tallene i tekst.
 - **Service worker:** ikke i første versjon (unngår problemer med at telefonen viser en gammel versjon). Kan legges til senere for å åpne appen helt uten nett.
 
 ## Endringslogg
 - 2026-12-15: Første versjon av spesifikasjonen.
+- 2026-12-15: Steg 8 ferdig (utvikling).
 - 2026-12-15: Steg 7 ferdig (kostholdsstatus og mål i forslag).
 - 2026-12-15: Steg 6 ferdig (forslag).
 - 2026-12-15: Steg 5 ferdig (handleoversikt).

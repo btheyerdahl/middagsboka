@@ -523,3 +523,22 @@ button.dagrad { cursor: pointer; }
 .punktliste { margin: 0 0 1rem; padding-left: 1.3rem; }
 .punktliste li { margin-bottom: 0.3rem; }
 .ark-kropp h3 { font-size: 1.1rem; margin-top: 1rem; }
+
+/* ---------- Utvikling (grafer) ---------- */
+
+.grafkort h2 { margin-bottom: 0.2rem; }
+.graf { display: block; width: 100%; height: auto; margin-top: 0.3rem; overflow: visible; }
+.graf rect[role="button"] { cursor: pointer; outline: none; }
+.graf rect[role="button"]:focus-visible { stroke: var(--terrakotta); stroke-width: 2; }
+.graf-akse { font-size: 12px; fill: var(--tekst-dempet); }
+.graf-detalj { margin: 0.4rem 0 0; font-weight: 600; }
+.graf-forklaring { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.95rem; }
+.forklaring-del { display: inline-flex; align-items: center; gap: 0.4rem; }
+.forklaring-farge { width: 0.9rem; height: 0.9rem; border-radius: 3px; display: inline-block; }
+.tabellvisning summary { min-height: var(--trykkflate); display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.tabellrull { overflow-x: auto; }
+.tabellvisning table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.tabellvisning th, .tabellvisning td { padding: 0.4rem 0.5rem; text-align: right; border-bottom: 1px solid var(--kant); }
+.tabellvisning th[scope="row"], .tabellvisning thead th:first-child { text-align: left; }
+.forklaring-linje { width: 1.4rem; border-top: 2px dashed var(--tekst-dempet); display: inline-block; }
+.forklaring-baand { width: 1.4rem; height: 0.9rem; background: #EEE6D8; border-top: 2px dashed var(--tekst-dempet); border-bottom: 2px dashed var(--tekst-dempet); display: inline-block; }

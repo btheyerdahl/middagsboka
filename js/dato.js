@@ -146,3 +146,12 @@ export function periodeTekst(start, slutt) {
 export function antallDager(start, slutt) {
   return Math.round((fraNokkel(slutt) - fraNokkel(start)) / 86400000) + 1;
 }
+
+// ISO-ukenummer (uke 1 er uka med årets første torsdag).
+export function ukenummer(nokkel) {
+  const d = fraNokkel(nokkel);
+  const torsdag = new Date(d);
+  torsdag.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+  const foersteTorsdag = new Date(torsdag.getFullYear(), 0, 4, 12);
+  return 1 + Math.round(((torsdag - foersteTorsdag) / 86400000 - 3 + ((foersteTorsdag.getDay() + 6) % 7)) / 7);
+}
