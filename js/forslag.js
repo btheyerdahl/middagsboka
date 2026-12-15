@@ -5,9 +5,9 @@
 //
 // ALLE VEKTER STÅR HER. Endre tallene for å justere hvordan forslagene blir.
 
-import { hentRetter, hentVerdi, hentPlandag, hentPlan } from './data.js?v=1.0';
-import { dagtype, idag, leggTilDager, antallDager } from './dato.js?v=1.0';
-import { GRUPPE } from './kosthold.js?v=1.0';
+import { hentRetter, hentPlandag, hentPlan, rettIngredienser } from './data.js?v=1.1';
+import { dagtype, idag, leggTilDager, antallDager } from './dato.js?v=1.1';
+import { GRUPPE, rettKategori } from './kosthold.js?v=1.1';
 
 export const VEKTER = {
   // 1. Preferanse: poeng per skår. Ikke skåret regnes som 👌.
@@ -33,8 +33,8 @@ export const VEKTER = {
 
   // 4. Variasjon
   rettIPerioden: -20,         // samme rett to ganger i perioden (nesten utelukket)
-  sammeTilbehorPaaRad: -6,    // samme tilbehør dagen før eller etter
-  sammeKategoriEnDag: -1,     // samme hoveddelkategori dagen før
+  sammeIngrediensPaaRad: -6,  // felles ingrediens med dagen før eller etter (ikke saus/krydder/annet)
+  sammeKategoriEnDag: -1,     // samme slags middag dagen før (f.eks. rødt kjøtt)
   sammeKategoriToDager: -5,   // samme kategori begge de to forrige dagene
 
   // 5. Tilfeldighet: et tilfeldig tall mellom 0 og dette legges til.
@@ -42,8 +42,12 @@ export const VEKTER = {
 };
 
 function kategoriFor(rett) {
-  const v = rett && hentVerdi(rett.hoveddelId);
-  return v ? v.kategori : null;
+  return rett ? rettKategori(rett) : null;
+}
+
+// Ingredienser som teller for variasjon. Saus, krydder og annet regnes ikke med.
+function variasjonsIngredienser(rett) {
+  return rett ? rettIngredienser(rett).filter((v) => v.kategori !== 'annet').map((v) => v.id) : [];
 }
 
 // Siste dato retten ble spist før en gitt dato (fra planen).
@@ -90,8 +94,9 @@ function poeng(rett, dato, kontekst) {
   const igaar = rettPaa(leggTilDager(dato, -1), kontekst);
   const forigaar = rettPaa(leggTilDager(dato, -2), kontekst);
   const imorgen = rettPaa(leggTilDager(dato, 1), kontekst);
-  if (rett.tilbehorId && [igaar, imorgen].some((r) => r && r.tilbehorId === rett.tilbehorId)) {
-    sum += VEKTER.sammeTilbehorPaaRad;
+  const mine = variasjonsIngredienser(rett);
+  if (mine.length && [igaar, imorgen].some((r) => variasjonsIngredienser(r).some((id) => mine.includes(id)))) {
+    sum += VEKTER.sammeIngrediensPaaRad;
   }
   const kat = kategoriFor(rett);
   if (kat && kategoriFor(igaar) === kat) {

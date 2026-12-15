@@ -1,9 +1,10 @@
 // Felles visning av én dag i planen. Brukes på «Plan» og «I dag».
 
-import { el } from './ui.js?v=1.0';
-import { hentPlandag, hentRett, hentVerdi, unntakFor } from './data.js?v=1.0';
-import { kategori } from './modell.js?v=1.0';
-import { idag, ukedag, kortDato, merkedag, dagtype } from './dato.js?v=1.0';
+import { el } from './ui.js?v=1.1';
+import { hentPlandag, hentRett, unntakFor, rettIngredienser } from './data.js?v=1.1';
+import { rettKategori } from './kosthold.js?v=1.1';
+import { kategori } from './modell.js?v=1.1';
+import { idag, ukedag, kortDato, merkedag, dagtype } from './dato.js?v=1.1';
 
 export const TYPER = {
   rest: { navn: 'Restedag', emoji: '🥡' },
@@ -17,9 +18,8 @@ export function dagInnhold(dato) {
   if (p.type !== 'middag') return { type: p.type, tittel: TYPER[p.type].navn, emoji: TYPER[p.type].emoji };
   const rett = hentRett(p.rettId);
   if (!rett) return { type: 'middag', tittel: '(Slettet rett)', emoji: '🍽️' };
-  const hoveddel = hentVerdi(rett.hoveddelId);
-  const k = hoveddel && kategori(hoveddel.kategori);
-  const deler = ['hoveddelId', 'tilbehorId', 'grontId'].map((f) => hentVerdi(rett[f])).filter(Boolean);
+  const k = kategori(rettKategori(rett));
+  const deler = rettIngredienser(rett);
   return {
     type: 'middag', tittel: rett.navn, emoji: k ? k.emoji : '🍽️', rett,
     deler: deler.map((d) => d.navn).join(' · '),

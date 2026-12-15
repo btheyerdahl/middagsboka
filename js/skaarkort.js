@@ -3,10 +3,10 @@
 // Kortet forsvinner når både voksne og barn har trykket, eller når det lukkes.
 // Det lagres på dagen i planen, så det forsvinner på begge telefonene.
 
-import { el } from './ui.js?v=1.0';
-import { hentPlandag, hentRett, lagreSkaar, avsluttSkaarkort } from './data.js?v=1.0';
-import { SKAAR } from './modell.js?v=1.0';
-import { idag, leggTilDager } from './dato.js?v=1.0';
+import { el } from './ui.js?v=1.1';
+import { hentPlandag, hentRett, lagreSkaar, avsluttSkaarkort } from './data.js?v=1.1';
+import { SKAAR } from './modell.js?v=1.1';
+import { idag, leggTilDager } from './dato.js?v=1.1';
 
 // Hva som er trykket på kortet. Huskes når siden tegnes på nytt.
 let trykket = { dato: null, voksne: false, barn: false };

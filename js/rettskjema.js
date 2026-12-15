@@ -2,13 +2,13 @@
 //
 //   aapneRettskjema({ rettId, startNavn, vedLagret: (id) => ... })
 
-import { el, tegn, aapneArk, knapperad, melding } from './ui.js?v=1.0';
-import { verdivelger } from './verdivelger.js?v=1.0';
+import { el, tegn, aapneArk, knapperad, melding } from './ui.js?v=1.1';
+import { ingrediensvelger } from './verdivelger.js?v=1.1';
 import {
   hentRett, hentRetter, lagreRett, slettRett, historikk, antallIPlan,
-} from './data.js?v=1.0';
-import { FELT, RETTFELT, SKAAR, PASSER, normaliser } from './modell.js?v=1.0';
-import { kortDato } from './dato.js?v=1.0';
+} from './data.js?v=1.1';
+import { SKAAR, PASSER, normaliser } from './modell.js?v=1.1';
+import { kortDato } from './dato.js?v=1.1';
 
 export function skaarvelger({ verdi, etikett, vedEndring }) {
   return knapperad({
@@ -31,11 +31,17 @@ export function aapneRettskjema({ rettId = null, startNavn = '', vedLagret } = {
   });
   navn.value = rett ? rett.navn : startNavn;
 
-  const velgere = {};
-  for (const f of FELT) {
-    const id = rett && rett[RETTFELT[f.id]];
-    velgere[f.id] = verdivelger({ felt: f.id, etikett: f.navn, valg: id ? { id } : null });
-  }
+  const hoved = ingrediensvelger({
+    etikett: 'Hovedingrediens',
+    plassholder: 'F.eks. laks',
+    valg: rett && rett.hovedingrediensId ? { id: rett.hovedingrediensId } : null,
+  });
+  const andre = ingrediensvelger({
+    etikett: 'Andre ingredienser',
+    flere: true,
+    plassholder: 'Skriv og trykk Ferdig, f.eks. brokkolini',
+    valg: rett ? (rett.ingrediensIder || []).map((id) => ({ id })) : [],
+  });
 
   const passer = knapperad({
     etikett: 'Passer til',
@@ -62,7 +68,8 @@ export function aapneRettskjema({ rettId = null, startNavn = '', vedLagret } = {
   tegn(ark.kropp,
     el('div', { class: 'felt' }, el('label', { for: 'rett-navn' }, 'Navn på retten'), navn),
     historikkTekst,
-    FELT.map((f) => velgere[f.id].node),
+    hoved.node,
+    andre.node,
     el('div', { class: 'felt' }, el('p', { class: 'etikett' }, 'Passer til'), passer.node),
     el('div', { class: 'felt' }, el('p', { class: 'etikett' }, 'Voksne'), voksne.node),
     el('div', { class: 'felt' }, el('p', { class: 'etikett' }, 'Barn'), barn.node),
@@ -89,15 +96,13 @@ export function aapneRettskjema({ rettId = null, startNavn = '', vedLagret } = {
       feil.textContent = `Det finnes allerede en rett som heter «${dublett.navn}».`;
       return;
     }
-    const felter = {};
-    for (const f of FELT) {
-      const valg = velgere[f.id].hent();
+    const ingr = { hoved: hoved.hent(), andre: andre.hent() };
+    for (const [felt, valg] of [[hoved, ingr.hoved], [andre, ingr.andre]]) {
       if (valg && valg.uavklart) {
-        feil.textContent = `Velg et svar for ${f.navn.toLowerCase()} over.`;
-        velgere[f.id].node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        feil.textContent = 'Velg kategori for den nye ingrediensen over.';
+        felt.node.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
-      felter[f.id] = valg;
     }
     const id = lagreRett(rettId, {
       navn: navnTekst,
@@ -106,7 +111,7 @@ export function aapneRettskjema({ rettId = null, startNavn = '', vedLagret } = {
       skarBarn: barn.hent(),
       lenke: lenke.value,
       notat: notat.value,
-    }, felter);
+    }, ingr);
     ark.lukk();
     melding(rett ? 'Endringene er lagret' : 'Retten er lagt i kartoteket');
     if (vedLagret) vedLagret(id);

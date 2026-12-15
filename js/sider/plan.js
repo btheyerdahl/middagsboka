@@ -1,19 +1,21 @@
 // «Plan»: planleggingsperioder og middagene i dem.
 
-import { el, tegn, aapneArk, melding, knapperad } from '../ui.js?v=1.0';
+import { el, tegn, aapneArk, melding, knapperad } from '../ui.js?v=1.1';
 import {
   abonner, erLastet, hentPerioder, hentPeriode, aktuellPeriode, lagrePeriode, slettPeriode,
-  hentPlandag, lagrePlandag, lagrePlandager, slettPlandag, byttPlandager, hentRetter, hentVerdi, historikk,
-} from '../data.js?v=1.0';
-import { foreslaaPeriode, foreslaaDag } from '../forslag.js?v=1.0';
-import { status, periodemaal, snitt, ukemaal, KOSTRAAD, SNITT_UKER } from '../kosthold.js?v=1.0';
+  hentPlandag, lagrePlandag, lagrePlandager, slettPlandag, byttPlandager, hentRetter, historikk, rettIngredienser,
+} from '../data.js?v=1.1';
+import { foreslaaPeriode, foreslaaDag } from '../forslag.js?v=1.1';
+import {
+  status, periodemaal, snitt, ukemaal, KOSTRAAD, SNITT_UKER, rettKategori,
+} from '../kosthold.js?v=1.1';
 import {
   idag, leggTilDager, datoerMellom, pentDato, kortDato, periodeTekst, antallDager, dagtype, merkedag,
-} from '../dato.js?v=1.0';
-import { kategori, normaliser } from '../modell.js?v=1.0';
-import { dagRad, dagInnhold, TYPER } from '../plandag.js?v=1.0';
-import { aapneRettskjema } from '../rettskjema.js?v=1.0';
-import { visHandleoversikt } from '../handleoversikt.js?v=1.0';
+} from '../dato.js?v=1.1';
+import { kategori, normaliser } from '../modell.js?v=1.1';
+import { dagRad, dagInnhold, TYPER } from '../plandag.js?v=1.1';
+import { aapneRettskjema } from '../rettskjema.js?v=1.1';
+import { visHandleoversikt } from '../handleoversikt.js?v=1.1';
 
 const MAKS_DAGER = 28;
 
@@ -296,8 +298,7 @@ function velgMiddag(dato, periode) {
 
   function rettKnapp(r) {
     const h = historikk(r.id);
-    const hoveddel = hentVerdi(r.hoveddelId);
-    const k = hoveddel && kategori(hoveddel.kategori);
+    const k = kategori(rettKategori(r));
     const valgt = naa && naa.rettId === r.id;
     return el('button', {
       type: 'button', class: `velgrett${valgt ? ' valgt' : ''}`,
@@ -314,10 +315,7 @@ function velgMiddag(dato, periode) {
   function tegnListe() {
     const tekst = normaliser(sok.value);
     const alle = hentRetter().filter((r) => !tekst || normaliser(r.navn).includes(tekst)
-      || ['hoveddelId', 'tilbehorId', 'grontId'].some((f) => {
-        const v = hentVerdi(r[f]);
-        return v && normaliser(v.navn).includes(tekst);
-      }));
+      || rettIngredienser(r).some((v) => normaliser(v.navn).includes(tekst)));
     const passer = alle.filter((r) => r.passer === type || r.passer === 'begge');
     const andre = alle.filter((r) => !passer.includes(r));
     const eksakt = hentRetter().some((r) => normaliser(r.navn) === tekst);

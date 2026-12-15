@@ -552,3 +552,33 @@ button.dagrad { cursor: pointer; }
 .merke.unntak-merke { background: #E9E6E2; color: var(--tekst); }
 .kort .kort.liste { margin-bottom: 0.8rem; }
 .versjon { text-align: center; margin-top: 1rem; }
+
+/* ---------- Ingredienser og kategorier ---------- */
+.ingrediensbrikker { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
+.ingrediensbrikker:empty { display: none; }
+.ingrediensbrikke {
+  display: inline-flex; align-items: center; gap: 0.2rem;
+  padding-left: 0.8rem;
+  background: var(--salvie-lys);
+  border-radius: 999px;
+  font-weight: 600;
+}
+.brikke-fjern {
+  min-width: var(--trykkflate); min-height: var(--trykkflate);
+  font: inherit; font-size: 1.3rem; line-height: 1;
+  color: var(--tekst); background: none; border: none; border-radius: 999px;
+  cursor: pointer;
+}
+.kategorigruppe { font-weight: 700; color: var(--tekst-dempet); margin: 0.8rem 0 0.4rem; }
+.kategorivelger .lenkeknapp { margin-top: 0.4rem; color: var(--salvie); font-weight: 700; }
+.nykategori { background: var(--flate); border: 1px solid var(--kant); border-radius: var(--radius); padding: 0.8rem 1rem; }
+.nykategori .knapperad { margin-top: 0.4rem; }
+.emojifelt { max-width: 6rem; }
+.kategorivelger .valgknapp {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.7rem;
+  text-align: left; line-height: 1.25;
+}
+.kategori-emoji { flex: 0 0 auto; font-size: 1.2rem; }
+.kategorivelger .knapperad.rutenett { display: flex; flex-wrap: wrap; }
+.kategorivelger .valgknapp { flex: 0 1 auto; border-radius: 999px; }

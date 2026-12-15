@@ -9,12 +9,12 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
-import { firebaseConfig } from './firebase-config.js?v=1.0';
+import { firebaseConfig } from './firebase-config.js?v=1.1';
 
 // De Firestore-funksjonene resten av appen bruker.
 export {
   doc, collection, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot,
-  serverTimestamp, writeBatch, query, where, orderBy,
+  serverTimestamp, writeBatch, deleteField, query, where, orderBy,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 export const erKonfigurert = !Object.values(firebaseConfig).includes('LIM_INN');

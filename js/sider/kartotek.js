@@ -1,10 +1,11 @@
 // «Kartotek»: alle retter, med søk og enkle filtre.
 
-import { el, tegn } from '../ui.js?v=1.0';
-import { abonner, erLastet, hentRetter, hentVerdi, historikk } from '../data.js?v=1.0';
-import { KATEGORIER, kategori, skaarEmoji, normaliser } from '../modell.js?v=1.0';
-import { kortDato } from '../dato.js?v=1.0';
-import { aapneRettskjema } from '../rettskjema.js?v=1.0';
+import { el, tegn } from '../ui.js?v=1.1';
+import { abonner, erLastet, hentRetter, historikk, rettIngredienser } from '../data.js?v=1.1';
+import { rettKategori } from '../kosthold.js?v=1.1';
+import { KATEGORIER, kategori, skaarEmoji, normaliser } from '../modell.js?v=1.1';
+import { kortDato } from '../dato.js?v=1.1';
+import { aapneRettskjema } from '../rettskjema.js?v=1.1';
 
 // Filtrene huskes mens appen er åpen, også om man bytter fane.
 const filter = { sok: '', kategori: null, dagtype: null };
@@ -37,12 +38,11 @@ export function vis(beholder) {
   }
 
   function passerFilter(rett) {
-    const hoveddel = hentVerdi(rett.hoveddelId);
-    if (filter.kategori && (!hoveddel || hoveddel.kategori !== filter.kategori)) return false;
+    if (filter.kategori && rettKategori(rett) !== filter.kategori) return false;
     if (filter.dagtype && rett.passer !== filter.dagtype && rett.passer !== 'begge') return false;
     const s = normaliser(filter.sok);
     if (s) {
-      const tekster = [rett.navn, ...['hoveddelId', 'tilbehorId', 'grontId'].map((f) => (hentVerdi(rett[f]) || {}).navn)];
+      const tekster = [rett.navn, ...rettIngredienser(rett).map((v) => v.navn)];
       if (!tekster.some((t) => t && normaliser(t).includes(s))) return false;
     }
     return true;
@@ -72,7 +72,7 @@ export function vis(beholder) {
     filterrad,
     antall,
     liste,
-    el('a', { href: '#verdier', class: 'knapp bred sekundaer' }, 'Se og rediger verdier'),
+    el('a', { href: '#verdier', class: 'knapp bred sekundaer' }, 'Se og rediger ingredienser'),
     el('button', {
       type: 'button', class: 'knapp primaer flytknapp', onclick: () => aapneRettskjema(),
     }, '+ Ny rett'));
@@ -81,9 +81,8 @@ export function vis(beholder) {
 }
 
 function rettKort(rett) {
-  const deler = ['hoveddelId', 'tilbehorId', 'grontId'].map((f) => hentVerdi(rett[f])).filter(Boolean);
-  const hoveddel = hentVerdi(rett.hoveddelId);
-  const k = hoveddel && kategori(hoveddel.kategori);
+  const deler = rettIngredienser(rett);
+  const k = kategori(rettKategori(rett));
   const h = historikk(rett.id);
   const passerTekst = { hverdag: 'Hverdag', helg: 'Helg', begge: null }[rett.passer];
 

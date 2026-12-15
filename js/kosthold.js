@@ -3,8 +3,11 @@
 // Tonen er viktigst: appen roser når det går bedre enn vanlig, og sier ellers ingenting.
 // Ingen advarsler, ingen røde tall.
 
-import { hentPlandag, hentRett, hentVerdi, hentPlan, unntakFor } from './data.js?v=1.0';
-import { datoerMellom, leggTilDager, antallDager } from './dato.js?v=1.0';
+import {
+  hentPlandag, hentRett, hentVerdi, hentPlan, unntakFor, rettIngredienser, hentKategori,
+} from './data.js?v=1.1';
+import { FISK_OG_KJOTT } from './modell.js?v=1.1';
+import { datoerMellom, leggTilDager, antallDager } from './dato.js?v=1.1';
 
 // Helsedirektoratets råd, per uke.
 //   mer:    vi vil gjerne ha mer, opp til «til»
@@ -17,7 +20,7 @@ export const KOSTRAAD = {
   bearbeidet: { retning: 'mindre', til: 0, navn: 'bearbeidet kjøtt', tekst: 'så lite bearbeidet kjøtt som mulig' },
 };
 
-// Hoveddelkategori -> kostholdsgrupper
+// Hva slags middag (se rettKategori) -> kostholdsgrupper
 export const GRUPPE = {
   fet_fisk: ['fisk', 'fetFisk'],
   mager_fisk: ['fisk'],
@@ -26,6 +29,25 @@ export const GRUPPE = {
   bearbeidet_kjott: ['bearbeidet'],
   hvitt_kjott: [],
 };
+
+// Hva slags middag en rett er: 'fet_fisk', 'mager_fisk', 'rodt_kjott', 'hvitt_kjott',
+// 'bearbeidet_kjott', 'vegetar', eller null hvis retten ikke har noen ingredienser.
+//   1. Er hovedingrediensen fisk eller kjøtt, gjelder den.
+//   2. Ellers: første andre ingrediens som er fisk eller kjøtt (pasta med bacon -> bearbeidet).
+//   3. Ellers er middagen vegetar.
+export function rettKategori(rett) {
+  const ingredienser = rettIngredienser(rett);
+  if (!ingredienser.length) return null;
+  const hoved = hentVerdi(rett.hovedingrediensId);
+  if (hoved && FISK_OG_KJOTT.includes(hoved.kategori)) return hoved.kategori;
+  const annen = ingredienser.find((v) => FISK_OG_KJOTT.includes(v.kategori));
+  return annen ? annen.kategori : 'vegetar';
+}
+
+// Har retten noe som teller som grønt / fullkorn?
+export function rettTeller(rett, hva) {
+  return rettIngredienser(rett).some((v) => hentKategori(v.kategori).teller === hva);
+}
 
 export const SNITT_UKER = 8;     // snittet regnes over de siste 8 ukene
 export const OPPSTART_DAGER = 28; // de første 4 ukene: bare status, ingen mål
@@ -44,11 +66,9 @@ export function tell(datoer) {
     if (p.type !== 'middag') continue;
     const rett = hentRett(p.rettId);
     if (!rett) continue;
-    const hoveddel = hentVerdi(rett.hoveddelId);
-    for (const g of (hoveddel && GRUPPE[hoveddel.kategori]) || []) t[g] += 1;
-    if (rett.grontId && hentVerdi(rett.grontId)) t.gront += 1;
-    const tilbehor = hentVerdi(rett.tilbehorId);
-    if (tilbehor && tilbehor.fullkorn) t.fullkorn += 1;
+    for (const g of GRUPPE[rettKategori(rett)] || []) t[g] += 1;
+    if (rettTeller(rett, 'gront')) t.gront += 1;
+    if (rettTeller(rett, 'fullkorn')) t.fullkorn += 1;
   }
   return t;
 }

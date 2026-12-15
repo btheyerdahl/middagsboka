@@ -18,7 +18,7 @@ export function el(tag, egenskaper = {}, ...barn) {
       node.setAttribute(navn, verdi);
     }
   }
-  for (const b of barn.flat()) {
+  for (const b of barn.flat(Infinity)) {
     if (b == null || b === false) continue;
     node.append(b instanceof Node ? b : String(b));
   }
@@ -27,7 +27,7 @@ export function el(tag, egenskaper = {}, ...barn) {
 
 // Bytter ut alt innhold i et element.
 export function tegn(beholder, ...innhold) {
-  beholder.replaceChildren(...innhold.flat().filter((x) => x != null && x !== false));
+  beholder.replaceChildren(...innhold.flat(Infinity).filter((x) => x != null && x !== false));
 }
 
 // ---------- Kort beskjed nederst på skjermen ----------

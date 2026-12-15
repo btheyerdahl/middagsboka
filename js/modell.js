@@ -1,14 +1,43 @@
 // Faste begreper i appen: felt, kategorier, skår og «passer til».
 // Navn og emojier står bare her, så de er lette å endre.
 
-export const FELT = [
-  { id: 'hoveddel', navn: 'Hoveddel', flertall: 'Hoveddeler' },
-  { id: 'tilbehor', navn: 'Tilbehør', flertall: 'Tilbehør' },
-  { id: 'gront', navn: 'Grønt', flertall: 'Grønt' },
+// ---------- Ingredienskategorier ----------
+//
+// Hver ingrediens har én kategori. Fisk og kjøtt bestemmer hva slags middag det er
+// (se rettKategori i kosthold.js). «teller» sier hva kategorien gir i statuslinjen:
+//   'gront'    -> 🥦 middager med grønt
+//   'fullkorn' -> 🌾 middager med fullkorn
+// Egne kategorier lagres i databasen (samlingen «kategorier») og kommer etter disse.
+
+export const FISK_OG_KJOTT = ['fet_fisk', 'mager_fisk', 'rodt_kjott', 'hvitt_kjott', 'bearbeidet_kjott'];
+
+export const FASTE_KATEGORIER = [
+  { id: 'fet_fisk', navn: 'Fet fisk', emoji: '🐟', teller: null },
+  { id: 'mager_fisk', navn: 'Mager fisk', emoji: '🐠', teller: null },
+  { id: 'rodt_kjott', navn: 'Rødt kjøtt', emoji: '🥩', teller: null },
+  { id: 'hvitt_kjott', navn: 'Hvitt kjøtt', emoji: '🍗', teller: null },
+  { id: 'bearbeidet_kjott', navn: 'Bearbeidet kjøtt', emoji: '🌭', teller: null },
+  { id: 'vegetarprotein', navn: 'Vegetarprotein', emoji: '🌱', teller: null },
+  { id: 'gronnsaker', navn: 'Grønnsaker', emoji: '🥦', teller: 'gront' },
+  { id: 'sopp', navn: 'Sopp', emoji: '🍄', teller: 'gront' },
+  { id: 'belgvekster', navn: 'Belgvekster', emoji: '🫘', teller: 'gront' },
+  { id: 'frukt', navn: 'Frukt og bær', emoji: '🍎', teller: 'gront' },
+  { id: 'fullkorn', navn: 'Fullkorn', emoji: '🌾', teller: 'fullkorn' },
+  { id: 'karbo', navn: 'Ris, pasta og brød', emoji: '🍚', teller: null },
+  { id: 'poteter', navn: 'Poteter', emoji: '🥔', teller: null },
+  { id: 'meieri', navn: 'Meieri og egg', emoji: '🧀', teller: null },
+  { id: 'notter', navn: 'Nøtter og frø', emoji: '🥜', teller: null },
+  { id: 'annet', navn: 'Saus, krydder og annet', emoji: '🫙', teller: null },
 ];
 
-// Feltnavnet på retten for hver verdi-type: retten lagrer f.eks. hoveddelId.
-export const RETTFELT = { hoveddel: 'hoveddelId', tilbehor: 'tilbehorId', gront: 'grontId' };
+export const TELLER = [
+  { id: 'gront', navn: '🥦 Grønt' },
+  { id: 'fullkorn', navn: '🌾 Fullkorn' },
+  { id: 'ingen', navn: 'Ingen av delene' },
+];
+
+// ---------- Hva slags middag ----------
+// Utledes av ingrediensene (se rettKategori i kosthold.js). Brukes i filter og emoji.
 
 export const KATEGORIER = [
   { id: 'fet_fisk', navn: 'Fet fisk', emoji: '🐟' },

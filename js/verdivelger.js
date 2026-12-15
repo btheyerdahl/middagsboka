@@ -1,51 +1,122 @@
-// Felt for å velge en verdi (hoveddel, tilbehør eller grønt).
+// Felt for å velge ingredienser: én hovedingrediens, eller så mange ingredienser man vil.
 //
-// Mens man skriver, foreslås eksisterende verdier, slik at «kjøttdeig» alltid blir samme verdi.
-// Skriver man noe nytt, spør feltet én gang om kategori (hoveddel) eller fullkorn (tilbehør).
-// Grønt trenger ikke noe spørsmål.
+// Mens man skriver, foreslås ingredienser man har brukt før, slik at «sjampinjong» alltid blir
+// samme ingrediens. Skriver man noe nytt, spør feltet én gang om kategori.
 //
-// Selve verdien lagres først når retten lagres (se lagreRett i data.js).
+// Selve ingrediensen lagres først når retten lagres (se lagreRett i data.js).
 //
-// Valget er ett av:
-//   null                          – tomt
-//   { id }                        – eksisterende verdi
-//   { ny: { navn, kategori } }    – ny hoveddel
-//   { ny: { navn, fullkorn } }    – nytt tilbehør
-//   { ny: { navn } }              – nytt grønt
+// Et valg er ett av:
+//   { id }                        – ingrediens som finnes
+//   { ny: { navn, kategori } }    – ny ingrediens
 
-import { el, tegn } from './ui.js?v=1.0';
-import { hentVerdier, hentVerdi, finnVerdiMedNavn } from './data.js?v=1.0';
-import { KATEGORIER, kategori, normaliser } from './modell.js?v=1.0';
+import { el, tegn } from './ui.js?v=1.1';
+import { hentVerdier, hentVerdi, finnVerdiMedNavn, hentKategorier, hentKategori, lagreKategori } from './data.js?v=1.1';
+import { normaliser, pentNavn, TELLER } from './modell.js?v=1.1';
 
 const MAKS_FORSLAG = 6;
 
-// Liten merkelapp som viser kategori eller fullkorn.
-export function verdiMerke(felt, v) {
-  if (!v) return null;
-  if (felt === 'hoveddel') {
-    const k = kategori(v.kategori);
-    return k ? el('span', { class: 'verdimerke' }, `${k.emoji} ${k.navn}`) : null;
-  }
-  if (felt === 'tilbehor') {
-    return v.fullkorn ? el('span', { class: 'verdimerke' }, '🌾 Fullkorn') : null;
-  }
-  return null;
+// Liten merkelapp med kategorien.
+export function kategoriMerke(kategoriId, ekstraKlasse = '') {
+  const k = hentKategori(kategoriId);
+  return el('span', { class: `verdimerke ${ekstraKlasse}` }, `${k.emoji} ${k.navn}`);
 }
 
-export function verdivelger({ felt, etikett, valg = null }) {
-  let gjeldende = valg;
-  const id = `verdi-${felt}-${Math.random().toString(36).slice(2, 7)}`;
+export function verdiMerke(v) {
+  return v ? kategoriMerke(v.kategori) : null;
+}
 
-  const startNavn = valg ? (valg.id ? (hentVerdi(valg.id) || {}).navn : valg.ny.navn) : '';
+// ---------- Velg kategori ----------
+//
+// Knapper for alle kategorier, gruppert, og «+ Ny kategori» nederst.
+// vedValg(kategoriId) kalles når man trykker. valgt = kategorien som er valgt nå.
+export function kategorivelger({ valgt = null, vedValg }) {
+  const node = el('div', { class: 'kategorivelger' });
+
+  function tegnKnapper() {
+    const alle = hentKategorier();
+    const grupper = [
+      ['Fisk, kjøtt og protein', alle.filter((k) => !k.egen && alle.indexOf(k) < 6)],
+      ['Annet', alle.filter((k) => !k.egen && alle.indexOf(k) >= 6)],
+      ['Egne kategorier', alle.filter((k) => k.egen)],
+    ];
+    const knapp = (k) => el('button', {
+      type: 'button', class: 'valgknapp', 'aria-pressed': String(k.id === valgt),
+      onclick: () => { valgt = k.id; tegnKnapper(); vedValg(k.id); },
+    }, el('span', { class: 'kategori-emoji', 'aria-hidden': 'true' }, k.emoji), el('span', {}, k.navn));
+    tegn(node,
+      grupper.filter(([, liste]) => liste.length).map(([navn, liste]) => [
+        el('p', { class: 'kategorigruppe' }, navn),
+        el('div', { class: 'knapperad rutenett' }, liste.map(knapp)),
+      ]),
+      el('button', { type: 'button', class: 'knapp lenkeknapp', onclick: visSkjema }, '+ Ny kategori'));
+  }
+
+  // Lite skjema for en ny kategori, rett i feltet.
+  function visSkjema() {
+    const navnId = `kat-navn-${Math.random().toString(36).slice(2, 7)}`;
+    const navn = el('input', { id: navnId, type: 'text', autocomplete: 'off', autocapitalize: 'sentences', placeholder: 'F.eks. Skalldyr' });
+    const emoji = el('input', { id: `${navnId}-e`, type: 'text', autocomplete: 'off', class: 'emojifelt', placeholder: '🏷️' });
+    let teller = 'ingen';
+    const tellerRad = el('div', { class: 'knapperad' });
+    const tegnTeller = () => tegn(tellerRad, TELLER.map((t) => el('button', {
+      type: 'button', class: 'valgknapp', 'aria-pressed': String(t.id === teller),
+      onclick: () => { teller = t.id; tegnTeller(); },
+    }, t.navn)));
+    tegnTeller();
+    const feil = el('p', { class: 'feil', role: 'alert' });
+    tegn(node, el('div', { class: 'nykategori' },
+      el('p', { class: 'sporsmaalstekst' }, 'Ny kategori'),
+      el('label', { for: navnId }, 'Navn'), navn,
+      el('label', { for: `${navnId}-e` }, 'Emoji (valgfritt)'), emoji,
+      el('p', { class: 'etikett' }, 'Teller i kostholdet som'), tellerRad,
+      feil,
+      el('div', { class: 'knapperad' },
+        el('button', {
+          type: 'button', class: 'knapp primaer',
+          onclick: () => {
+            const n = navn.value.trim();
+            if (!n) { feil.textContent = 'Gi kategorien et navn.'; navn.focus(); return; }
+            if (hentKategorier().some((k) => normaliser(k.navn) === normaliser(n))) {
+              feil.textContent = `Kategorien «${n}» finnes allerede.`;
+              return;
+            }
+            const id = lagreKategori(null, { navn: n, emoji: emoji.value, teller: teller === 'ingen' ? null : teller });
+            valgt = id;
+            tegnKnapper();
+            vedValg(id);
+          },
+        }, 'Lag kategori'),
+        el('button', { type: 'button', class: 'knapp', onclick: tegnKnapper }, 'Avbryt'))));
+    setTimeout(() => navn.focus(), 50);
+  }
+
+  tegnKnapper();
+  return node;
+}
+
+// ---------- Selve feltet ----------
+//
+//   flere: false -> én ingrediens (hovedingrediensen). hent() gir valg eller null.
+//   flere: true  -> mange ingredienser som brikker. hent() gir en liste.
+//   Venter en ny ingrediens på kategori, gir hent() { uavklart: true }.
+export function ingrediensvelger({ etikett, flere = false, valg = null, plassholder = '' }) {
+  const id = `ingr-${Math.random().toString(36).slice(2, 7)}`;
+  let valgte = flere ? [...(valg || [])] : [];
+  let enkelt = flere ? null : valg;
+  let venter = null; // { navn } mens vi spør om kategori
+
+  const navnFor = (v) => (v.id ? (hentVerdi(v.id) || {}).navn || '' : pentNavn(v.ny.navn));
+  const kategoriFor = (v) => (v.id ? (hentVerdi(v.id) || {}).kategori : v.ny.kategori);
+
   const input = el('input', {
-    id, type: 'text', autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'next',
-    placeholder: felt === 'hoveddel' ? 'F.eks. laks' : felt === 'tilbehor' ? 'F.eks. ris' : 'F.eks. brokkoli',
+    id, type: 'text', autocomplete: 'off', autocapitalize: 'sentences',
+    enterkeyhint: flere ? 'done' : 'next', placeholder: plassholder,
   });
-  input.value = startNavn || '';
+  if (!flere && enkelt) input.value = navnFor(enkelt);
 
   const tomKnapp = el('button', {
-    type: 'button', class: 'tomknapp', 'aria-label': `Fjern ${etikett.toLowerCase()}`,
-    onclick: () => { input.value = ''; gjeldende = null; skjulForslag(); visStatus(); input.focus(); },
+    type: 'button', class: 'tomknapp', 'aria-label': `Tøm ${etikett.toLowerCase()}`,
+    onclick: () => { input.value = ''; if (!flere) enkelt = null; venter = null; oppdater(); input.focus(); },
   }, '×');
 
   const forslag = el('div', { class: 'forslagsliste', hidden: true });
@@ -53,36 +124,43 @@ export function verdivelger({ felt, etikett, valg = null }) {
   forslag.addEventListener('pointerdown', (e) => e.preventDefault());
   forslag.addEventListener('mousedown', (e) => e.preventDefault());
 
+  const brikker = el('div', { class: 'ingrediensbrikker' });
   const status = el('div', { class: 'verdistatus' });
   const sporsmaal = el('div', { class: 'verdisporsmaal', hidden: true });
 
   // ----- Visning -----
 
-  function visStatus() {
+  function oppdater() {
     tomKnapp.hidden = !input.value;
-    if (gjeldende && gjeldende.id) {
-      tegn(status, verdiMerke(felt, hentVerdi(gjeldende.id)));
-    } else if (gjeldende && gjeldende.ny) {
-      tegn(status, el('span', { class: 'verdimerke ny' }, 'Ny'), verdiMerke(felt, gjeldende.ny));
+    if (flere) {
+      tegn(brikker, valgte.map((v, i) => el('span', { class: 'ingrediensbrikke' },
+        el('span', {}, `${hentKategori(kategoriFor(v)).emoji} ${navnFor(v)}`),
+        el('button', {
+          type: 'button', class: 'brikke-fjern', 'aria-label': `Fjern ${navnFor(v)}`,
+          onclick: () => { valgte.splice(i, 1); oppdater(); },
+        }, '×'))));
+    } else if (enkelt) {
+      tegn(status, enkelt.ny && el('span', { class: 'verdimerke ny' }, 'Ny'), kategoriMerke(kategoriFor(enkelt)));
     } else {
       tegn(status);
     }
+    if (!venter) sporsmaal.hidden = true;
   }
 
   function visForslag() {
     const tekst = normaliser(input.value);
     if (!tekst) { skjulForslag(); return; }
-    const alle = hentVerdier(felt);
+    const alle = hentVerdier();
     const starter = alle.filter((v) => normaliser(v.navn).startsWith(tekst));
     const inneholder = alle.filter((v) => !starter.includes(v) && normaliser(v.navn).includes(tekst));
     const treff = [...starter, ...inneholder].slice(0, MAKS_FORSLAG);
     const eksakt = alle.find((v) => normaliser(v.navn) === tekst);
 
     const knapper = treff.map((v) => el('button', {
-      type: 'button', class: 'forslag', onclick: () => velgEksisterende(v),
-    }, el('span', {}, v.navn), verdiMerke(felt, v)));
+      type: 'button', class: 'forslag', onclick: () => velg({ id: v.id }),
+    }, el('span', {}, v.navn), verdiMerke(v)));
     if (!eksakt) {
-      knapper.push(el('button', { type: 'button', class: 'forslag nytt', onclick: () => velgNy() },
+      knapper.push(el('button', { type: 'button', class: 'forslag nytt', onclick: () => spor(input.value.trim()) },
         `+ Ny: «${input.value.trim()}»`));
     }
     tegn(forslag, knapper);
@@ -95,64 +173,48 @@ export function verdivelger({ felt, etikett, valg = null }) {
 
   // ----- Valg -----
 
-  function velgEksisterende(v) {
-    gjeldende = { id: v.id };
-    input.value = v.navn;
+  function velg(v) {
     skjulForslag();
-    sporsmaal.hidden = true;
-    visStatus();
-  }
-
-  function velgNy() {
-    const navn = input.value.trim();
-    skjulForslag();
-    if (felt === 'gront') {
-      gjeldende = { ny: { navn } };
-      visStatus();
-      return;
-    }
-    stillSporsmaal(navn);
-  }
-
-  function stillSporsmaal(navn) {
-    let knapper;
-    let tekst;
-    if (felt === 'hoveddel') {
-      tekst = `Hva slags hoveddel er «${navn}»?`;
-      knapper = KATEGORIER.map((k) => el('button', {
-        type: 'button', class: 'valgknapp',
-        onclick: () => { gjeldende = { ny: { navn, kategori: k.id } }; sporsmaal.hidden = true; visStatus(); },
-      }, `${k.emoji} ${k.navn}`));
+    venter = null;
+    if (flere) {
+      const n = normaliser(navnFor(v));
+      if (!valgte.some((x) => normaliser(navnFor(x)) === n)) valgte.push(v);
+      input.value = '';
     } else {
-      tekst = `Er «${navn}» fullkorn?`;
-      knapper = [true, false].map((ja) => el('button', {
-        type: 'button', class: 'valgknapp',
-        onclick: () => { gjeldende = { ny: { navn, fullkorn: ja } }; sporsmaal.hidden = true; visStatus(); },
-      }, ja ? '🌾 Ja, fullkorn' : 'Nei'));
+      enkelt = v;
+      input.value = navnFor(v);
     }
-    tegn(sporsmaal, el('p', { class: 'sporsmaalstekst' }, tekst),
-      el('div', { class: `knapperad ${felt === 'hoveddel' ? 'rutenett' : ''}` }, knapper));
-    sporsmaal.hidden = false;
+    oppdater();
   }
 
-  // Når teksten er ferdig skrevet: finn eksisterende verdi, eller spør om den nye.
+  function spor(navn) {
+    skjulForslag();
+    venter = { navn };
+    tegn(sporsmaal,
+      el('p', { class: 'sporsmaalstekst' }, `Hva slags ingrediens er «${navn}»?`),
+      kategorivelger({ vedValg: (kategoriId) => velg({ ny: { navn, kategori: kategoriId } }) }));
+    sporsmaal.hidden = false;
+    if (!flere) { enkelt = null; oppdater(); }
+  }
+
+  // Når teksten er ferdig skrevet: finn ingrediensen, eller spør om den nye.
   function avklar() {
     const navn = input.value.trim();
-    if (!navn) { gjeldende = null; sporsmaal.hidden = true; visStatus(); return; }
-    if (gjeldende && gjeldende.id && normaliser((hentVerdi(gjeldende.id) || {}).navn) === normaliser(navn)) return;
-    if (gjeldende && gjeldende.ny && normaliser(gjeldende.ny.navn) === normaliser(navn)) return;
-    const finnes = finnVerdiMedNavn(felt, navn);
-    if (finnes) velgEksisterende(finnes);
-    else velgNy();
+    if (!navn) { if (!flere) enkelt = null; venter = null; oppdater(); return; }
+    if (venter && normaliser(venter.navn) === normaliser(navn)) return;
+    if (!flere && enkelt && normaliser(navnFor(enkelt)) === normaliser(navn)) return;
+    const finnes = finnVerdiMedNavn(navn);
+    if (finnes) velg({ id: finnes.id });
+    else spor(navn);
   }
 
   input.addEventListener('input', () => {
-    gjeldende = null;
-    sporsmaal.hidden = true;
-    visStatus();
+    if (!flere) enkelt = null;
+    venter = null;
+    oppdater();
     visForslag();
   });
-  input.addEventListener('focus', () => { if (!gjeldende) visForslag(); });
+  input.addEventListener('focus', () => visForslag());
   // Liten forsinkelse, så et trykk på et forslag rekker å bli registrert først.
   input.addEventListener('blur', () => setTimeout(() => {
     if (document.activeElement === input) return;
@@ -160,23 +222,29 @@ export function verdivelger({ felt, etikett, valg = null }) {
     avklar();
   }, 200));
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (flere) { skjulForslag(); avklar(); } else input.blur();
   });
 
-  visStatus();
+  oppdater();
 
   const node = el('div', { class: 'felt verdivelger' },
     el('label', { for: id }, etikett),
+    flere && brikker,
     el('div', { class: 'inputrad' }, input, tomKnapp),
     forslag,
-    status,
+    !flere && status,
     sporsmaal);
 
-  // Gir valget, eller { uavklart: true } hvis en ny hoveddel/tilbehør mangler svar.
   function hent() {
-    avklar();
-    if (!input.value.trim()) return null;
-    return gjeldende || { uavklart: true };
+    if (venter) return { uavklart: true };
+    if (input.value.trim()) {
+      // Tekst som ikke er lagt til ennå: legg den til (eller spør om kategori).
+      avklar();
+      if (venter) return { uavklart: true };
+    }
+    return flere ? valgte : enkelt;
   }
 
   return { node, hent, input };

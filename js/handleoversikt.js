@@ -1,14 +1,13 @@
-// Handleoversikt for en periode: hoveddeler, tilbehør og grønt, slått sammen med antall.
+// Handleoversikt for en periode: alle ingredienser, gruppert etter kategori, med antall.
 // Ment som huskeliste, ikke som en komplett handleliste.
 
-import { el, tegn, aapneArk, melding } from './ui.js?v=1.0';
-import { hentPlandag, hentRett, hentVerdi } from './data.js?v=1.0';
-import { FELT, RETTFELT } from './modell.js?v=1.0';
-import { datoerMellom, periodeTekst } from './dato.js?v=1.0';
+import { el, tegn, aapneArk, melding } from './ui.js?v=1.1';
+import { hentPlandag, hentRett, rettIngredienser, hentKategorier, hentKategori } from './data.js?v=1.1';
+import { datoerMellom, periodeTekst } from './dato.js?v=1.1';
 
-// Gir [{ felt, navn, linjer: [{ navn, antall }] }] for perioden.
+// Gir { grupper: [{ navn, linjer: [{ navn, antall }] }], utenDeler: [rettnavn] } for perioden.
 export function lagHandleoversikt(periode) {
-  const telling = { hoveddel: new Map(), tilbehor: new Map(), gront: new Map() };
+  const telling = new Map(); // kategori-id -> Map(navn -> antall)
   const utenDeler = [];
 
   for (const dato of datoerMellom(periode.start, periode.slutt)) {
@@ -16,23 +15,26 @@ export function lagHandleoversikt(periode) {
     if (!p || p.type !== 'middag') continue;
     const rett = hentRett(p.rettId);
     if (!rett) continue;
-    let harDel = false;
-    for (const f of FELT) {
-      const v = hentVerdi(rett[RETTFELT[f.id]]);
-      if (!v) continue;
-      harDel = true;
-      telling[f.id].set(v.navn, (telling[f.id].get(v.navn) || 0) + 1);
+    const ingredienser = rettIngredienser(rett);
+    if (!ingredienser.length) utenDeler.push(rett.navn);
+    for (const v of ingredienser) {
+      const k = hentKategori(v.kategori).id;
+      if (!telling.has(k)) telling.set(k, new Map());
+      telling.get(k).set(v.navn, (telling.get(k).get(v.navn) || 0) + 1);
     }
-    if (!harDel) utenDeler.push(rett.navn);
   }
 
-  const grupper = FELT.map((f) => ({
-    felt: f.id,
-    navn: f.flertall,
-    linjer: [...telling[f.id]]
-      .map(([navn, antall]) => ({ navn, antall }))
-      .sort((a, b) => b.antall - a.antall || a.navn.localeCompare(b.navn, 'nb')),
-  }));
+  // Samme rekkefølge som kategorilisten; ingredienser uten kategori til slutt.
+  const rekkefolge = [...hentKategorier().map((k) => k.id), null];
+  const grupper = rekkefolge.filter((id) => telling.has(id)).map((id) => {
+    const k = hentKategori(id);
+    return {
+      navn: `${k.emoji} ${k.navn}`,
+      linjer: [...telling.get(id)]
+        .map(([navn, antall]) => ({ navn, antall }))
+        .sort((a, b) => b.antall - a.antall || a.navn.localeCompare(b.navn, 'nb')),
+    };
+  });
   return { grupper, utenDeler: [...new Set(utenDeler)] };
 }
 
@@ -85,7 +87,7 @@ export function visHandleoversikt(periode) {
       el('ul', { class: 'handleliste' }, g.linjer.map((l) => el('li', {}, linjeTekst(l)))))),
     oversikt.utenDeler.length > 0 && el('section', { class: 'handlegruppe' },
       el('h3', {}, 'Andre retter'),
-      el('p', { class: 'hjelpetekst' }, 'Disse rettene har ingen hoveddel, tilbehør eller grønt registrert.'),
+      el('p', { class: 'hjelpetekst' }, 'Disse rettene har ingen ingredienser registrert.'),
       el('ul', { class: 'handleliste' }, oversikt.utenDeler.map((n) => el('li', {}, n)))));
 
   const tekst = somTekst(periode, oversikt);
