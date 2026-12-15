@@ -177,3 +177,204 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--s
 .fane-ikon { font-size: 1.4rem; line-height: 1; padding: 0.15rem 0.9rem; border-radius: 999px; }
 .fane[aria-current="page"] { color: var(--salvie); }
 .fane[aria-current="page"] .fane-ikon { background: var(--salvie-lys); }
+
+/* ---------- Felles småting ---------- */
+
+.felt { margin-bottom: 1.1rem; }
+.felt > label, .etikett { display: block; font-weight: 600; margin: 0 0 0.35rem; }
+.hjelpetekst { color: var(--tekst-dempet); }
+.tilbake {
+  display: inline-flex; align-items: center; min-height: var(--trykkflate);
+  color: var(--salvie); font-weight: 600; text-decoration: none; margin-bottom: 0.5rem;
+}
+.knapp.sekundaer { border-color: var(--kant); color: var(--tekst); text-decoration: none; margin-top: 0.5rem; }
+.knapp.faretekst { border-color: var(--terrakotta-lys); color: var(--feil); margin-top: 0.5rem; }
+.knapp.lenkeknapp { border: none; padding-left: 0.25rem; padding-right: 0.25rem; background: none; }
+input[type="search"] { -webkit-appearance: none; appearance: none; }
+
+/* ---------- Knapperader (velg én) ---------- */
+
+.knapperad { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.knapperad.rutenett { display: grid; grid-template-columns: 1fr 1fr; }
+.valgknapp {
+  flex: 1 1 auto;
+  min-height: var(--trykkflate);
+  padding: 0.5rem 0.9rem;
+  font: inherit;
+  color: var(--tekst);
+  background: var(--flate);
+  border: 2px solid var(--kant);
+  border-radius: 0.9rem;
+  cursor: pointer;
+}
+.valgknapp[aria-pressed="true"] {
+  background: var(--salvie-lys);
+  border-color: var(--salvie);
+  font-weight: 700;
+}
+
+/* Skår: store emoji-knapper, lette å treffe også for barn */
+.skaarrad .valgknapp { font-size: 2rem; min-height: 4rem; flex: 1 1 0; }
+.skaarrad .valgknapp[aria-pressed="false"] { filter: saturate(0.6); }
+
+/* ---------- Verdivelger ---------- */
+
+.inputrad { position: relative; }
+.inputrad input { padding-right: 3rem; }
+.tomknapp {
+  position: absolute; right: 0; top: 0;
+  width: var(--trykkflate); height: 100%;
+  font-size: 1.5rem; color: var(--tekst-dempet);
+  background: none; border: none; cursor: pointer;
+}
+.forslagsliste {
+  margin-top: 0.35rem;
+  background: var(--flate);
+  border: 2px solid var(--kant);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.forslag {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  width: 100%;
+  min-height: var(--trykkflate);
+  padding: 0.5rem 0.8rem;
+  font: inherit; text-align: left; color: var(--tekst);
+  background: none; border: none; border-bottom: 1px solid var(--kant);
+  cursor: pointer;
+}
+.forslag:last-child { border-bottom: none; }
+.forslag.nytt { color: var(--salvie); font-weight: 600; }
+.verdistatus:not(:empty) { display: flex; gap: 0.4rem; margin-top: 0.4rem; }
+.verdimerke {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--salvie-lys);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.verdimerke.ny { background: var(--terrakotta-lys); color: var(--feil); }
+.verdisporsmaal {
+  margin-top: 0.6rem;
+  padding: 0.8rem;
+  background: var(--terrakotta-lys);
+  border-radius: 0.9rem;
+}
+.sporsmaalstekst { font-weight: 600; }
+
+/* ---------- Ark (skjema over hele skjermen) ---------- */
+
+body.ark-aapent { overflow: hidden; }
+.ark-bakgrunn {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(43, 38, 34, 0.35);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.ark {
+  display: flex; flex-direction: column;
+  width: 100%; max-width: 40rem;
+  height: 100%;
+  max-height: 100dvh;
+  background: var(--bakgrunn);
+}
+@media (min-width: 42rem) {
+  .ark { height: 92%; border-radius: var(--radius) var(--radius) 0 0; }
+}
+.ark-topp {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: calc(env(safe-area-inset-top) + 0.25rem) 0.75rem 0.25rem;
+  border-bottom: 1px solid var(--kant);
+}
+.ark-topp h2 { margin: 0; font-size: 1.2rem; }
+.ark-kropp { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 1rem; }
+.ark-bunn {
+  padding: 0.5rem 1rem calc(env(safe-area-inset-bottom) + 0.75rem);
+  background: var(--bakgrunn);
+  border-top: 1px solid var(--kant);
+}
+.ark-bunn .feil { margin: 0 0 0.4rem; min-height: 0; }
+.ark-bunn .feil:empty { display: none; }
+
+/* ---------- Kort beskjed ---------- */
+
+.melding {
+  position: fixed; left: 50%; z-index: 60;
+  top: calc(env(safe-area-inset-top) + 0.75rem);
+  transform: translate(-50%, -1rem);
+  text-align: center;
+  max-width: calc(100% - 2rem);
+  padding: 0.7rem 1.2rem;
+  color: #fff; background: var(--tekst);
+  border-radius: 999px;
+  font-weight: 600;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.melding.synlig { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Kartotek ---------- */
+
+.filterrad {
+  display: flex; gap: 0.5rem;
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  margin: 0 -1rem 0.6rem; padding: 0 1rem 0.3rem;
+  scrollbar-width: none;
+}
+.filterrad::-webkit-scrollbar { display: none; }
+.brikke {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.9rem;
+  font: inherit; font-size: 0.95rem; font-weight: 600;
+  color: var(--tekst);
+  background: var(--flate);
+  border: 2px solid var(--kant);
+  border-radius: 999px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.brikke[aria-pressed="true"] { background: var(--salvie); border-color: var(--salvie); color: #fff; }
+
+.rettkort {
+  display: flex; gap: 0.8rem; align-items: flex-start;
+  width: 100%;
+  margin-bottom: 0.6rem;
+  font: inherit; text-align: left; color: var(--tekst);
+  cursor: pointer;
+}
+.rettkort-ikon { font-size: 1.8rem; line-height: 1.2; }
+.rettkort-tekst { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.rettkort-navn { font-weight: 700; font-size: 1.1rem; }
+.rettkort-deler { color: var(--tekst-dempet); }
+.rettkort-info { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; font-size: 0.95rem; }
+.tomt { text-align: center; }
+
+.flytknapp {
+  position: fixed; z-index: 20;
+  right: 1rem;
+  bottom: calc(var(--fanehoyde) + env(safe-area-inset-bottom) + 0.9rem);
+  box-shadow: 0 4px 14px rgba(43, 38, 34, 0.25);
+  padding-left: 1.4rem; padding-right: 1.4rem;
+}
+
+/* Ekstra plass nederst så den flytende knappen ikke dekker siste rett */
+#innhold:has(.flytknapp) { padding-bottom: calc(var(--fanehoyde) + env(safe-area-inset-bottom) + 6rem); }
+
+/* ---------- Verdier ---------- */
+
+.verdigruppe { margin-bottom: 1.2rem; }
+.kort.liste { padding: 0; overflow: hidden; }
+.listerad {
+  display: flex; align-items: center; gap: 0.6rem;
+  width: 100%;
+  min-height: var(--trykkflate);
+  padding: 0.5rem 1rem;
+  font: inherit; text-align: left; color: var(--tekst);
+  background: none; border: none; border-bottom: 1px solid var(--kant);
+  cursor: pointer;
+}
+.listerad:last-child { border-bottom: none; }
+.listerad-navn { font-weight: 600; }
+.listerad-hoyre { margin-left: auto; color: var(--tekst-dempet); font-size: 0.95rem; white-space: nowrap; }

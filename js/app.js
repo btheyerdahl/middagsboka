@@ -1,12 +1,14 @@
 // Startpunktet for appen: innlogging, fanene nederst og bytte mellom sider.
 
-import { el, tegn } from './ui.js';
+import { el, tegn, melding } from './ui.js';
+import { startSynk, stoppSynk } from './data.js';
 import { erKonfigurert, naarInnloggingEndres, loggInn, feilmelding } from './firebase.js';
 import * as idag from './sider/idag.js';
 import * as plan from './sider/plan.js';
 import * as kartotek from './sider/kartotek.js';
 import * as utvikling from './sider/utvikling.js';
 import * as innstillinger from './sider/innstillinger.js';
+import * as verdier from './sider/verdier.js';
 
 // Fanene nederst. Innstillinger nås fra tannhjulet øverst.
 const FANER = [
@@ -15,7 +17,12 @@ const FANER = [
   { id: 'kartotek', tittel: 'Kartotek', ikon: '📖', side: kartotek },
   { id: 'utvikling', tittel: 'Utvikling', ikon: '📈', side: utvikling },
 ];
-const ALLE_SIDER = [...FANER, { id: 'innstillinger', tittel: 'Innstillinger', side: innstillinger }];
+// Sider som ikke er egne faner. «fane» sier hvilken fane som skal lyse.
+const ALLE_SIDER = [
+  ...FANER,
+  { id: 'innstillinger', tittel: 'Innstillinger', side: innstillinger },
+  { id: 'verdier', tittel: 'Verdier', side: verdier, fane: 'kartotek' },
+];
 
 const rot = document.getElementById('app');
 let ryddOppForrigeSide = null;
@@ -88,7 +95,7 @@ function visSide(skall) {
 
   skall.tittel.textContent = valgt.tittel;
   for (const a of skall.nav.querySelectorAll('.fane')) {
-    if (a.dataset.fane === valgt.id) a.setAttribute('aria-current', 'page');
+    if (a.dataset.fane === (valgt.fane || valgt.id)) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
   tegn(skall.innhold);
@@ -106,12 +113,16 @@ if (!erKonfigurert) {
   window.addEventListener('hashchange', () => skall && visSide(skall));
   naarInnloggingEndres((bruker) => {
     if (bruker) {
+      startSynk({ vedFeil: melding });
       skall = lagSkall();
       visSide(skall);
     } else {
       if (ryddOppForrigeSide) ryddOppForrigeSide();
       ryddOppForrigeSide = null;
       skall = null;
+      stoppSynk();
+      document.querySelectorAll('.ark-bakgrunn').forEach((a) => a.remove());
+      document.body.classList.remove('ark-aapent');
       visInnlogging();
     }
   });

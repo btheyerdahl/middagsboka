@@ -1,0 +1,206 @@
+// Datalaget: holder en sanntidskopi av databasen i minnet, og har funksjonene som lagrer.
+//
+// Sidene leser med hent...()-funksjonene og kaller abonner() for å bli tegnet på nytt
+// når noe endres (også når endringen kommer fra den andre telefonen).
+//
+// Lagring venter ikke på svar fra serveren. Firestore oppdaterer kopien på telefonen med én gang,
+// og sender endringen når det er nett. Derfor fungerer appen også med dårlig dekning.
+
+import {
+  db, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp,
+  feilmelding,
+} from './firebase.js';
+import { normaliser, pentNavn, RETTFELT } from './modell.js';
+import { idag } from './dato.js';
+
+const SAMLINGER = ['verdier', 'retter', 'plan'];
+
+const tilstand = {
+  verdier: new Map(),
+  retter: new Map(),
+  plan: new Map(), // nøkkel = dato, f.eks. "2026-12-15"
+  lastet: new Set(),
+};
+
+const lyttere = new Set();
+let stoppere = [];
+let feilVarsler = () => {};
+
+function varsle() {
+  for (const fn of lyttere) fn();
+}
+
+// ---------- Start og stopp ----------
+
+export function startSynk({ vedFeil } = {}) {
+  stoppSynk();
+  if (vedFeil) feilVarsler = vedFeil;
+  stoppere = SAMLINGER.map((navn) => onSnapshot(collection(db, navn),
+    (snap) => {
+      const kart = new Map();
+      snap.forEach((d) => kart.set(d.id, { id: d.id, ...d.data() }));
+      tilstand[navn] = kart;
+      tilstand.lastet.add(navn);
+      varsle();
+    },
+    (err) => feilVarsler(feilmelding(err))));
+}
+
+export function stoppSynk() {
+  stoppere.forEach((stopp) => stopp());
+  stoppere = [];
+  for (const navn of SAMLINGER) tilstand[navn] = new Map();
+  tilstand.lastet.clear();
+}
+
+// Kaller fn nå og hver gang data endres. Returnerer en funksjon som stopper abonnementet.
+export function abonner(fn) {
+  lyttere.add(fn);
+  fn();
+  return () => lyttere.delete(fn);
+}
+
+export function erLastet() {
+  return SAMLINGER.every((n) => tilstand.lastet.has(n));
+}
+
+// ---------- Lesing ----------
+
+const sammenlign = (a, b) => a.navn.localeCompare(b.navn, 'nb');
+
+export function hentVerdier(felt) {
+  const alle = [...tilstand.verdier.values()];
+  return (felt ? alle.filter((v) => v.felt === felt) : alle).sort(sammenlign);
+}
+
+export function hentVerdi(id) {
+  return (id && tilstand.verdier.get(id)) || null;
+}
+
+export function finnVerdiMedNavn(felt, navn) {
+  const n = normaliser(navn);
+  return hentVerdier(felt).find((v) => normaliser(v.navn) === n) || null;
+}
+
+export function hentRetter() {
+  return [...tilstand.retter.values()].sort(sammenlign);
+}
+
+export function hentRett(id) {
+  return (id && tilstand.retter.get(id)) || null;
+}
+
+export function hentPlan() {
+  return tilstand.plan;
+}
+
+// Hvor mange retter bruker en verdi?
+export function antallRetterMedVerdi(verdi) {
+  const felt = RETTFELT[verdi.felt];
+  return hentRetter().filter((r) => r[felt] === verdi.id).length;
+}
+
+// Historikk utledes fra planen: middager med denne retten fram til og med i dag.
+export function historikk(rettId) {
+  const iDag = idag();
+  const datoer = [];
+  for (const [dato, p] of tilstand.plan) {
+    if (p.type === 'middag' && p.rettId === rettId && dato <= iDag) datoer.push(dato);
+  }
+  datoer.sort();
+  return { antall: datoer.length, sist: datoer[datoer.length - 1] || null, datoer };
+}
+
+// Står retten i planen (fortid eller framtid)?
+export function antallIPlan(rettId) {
+  let n = 0;
+  for (const p of tilstand.plan.values()) if (p.rettId === rettId) n += 1;
+  return n;
+}
+
+// ---------- Lagring ----------
+
+// Sender en skriving og viser en melding hvis den blir avvist. Venter ikke på serveren.
+function send(lovnad) {
+  lovnad.catch((err) => feilVarsler(feilmelding(err)));
+}
+
+// Lagrer en rett. Nye verdier (skrevet inn for første gang) lages samtidig.
+//
+//   felter: { hoveddel: { id } | { ny: { navn, kategori } } | null, tilbehor: ..., gront: ... }
+//
+// Returnerer rettens id.
+export function lagreRett(rettId, data, felter) {
+  const batch = writeBatch(db);
+  const rettRef = rettId ? doc(db, 'retter', rettId) : doc(collection(db, 'retter'));
+
+  const rett = {
+    navn: pentNavn(data.navn),
+    passer: data.passer || 'begge',
+    skarVoksne: data.skarVoksne || null,
+    skarBarn: data.skarBarn || null,
+    lenke: (data.lenke || '').trim(),
+    notat: (data.notat || '').trim(),
+    endret: serverTimestamp(),
+  };
+  if (!rettId) rett.opprettet = serverTimestamp();
+
+  for (const [felt, feltnavn] of Object.entries(RETTFELT)) {
+    const valg = felter[felt];
+    if (!valg) {
+      rett[feltnavn] = null;
+    } else if (valg.id) {
+      rett[feltnavn] = valg.id;
+    } else {
+      // Ny verdi, men sjekk om den finnes likevel (f.eks. laget på den andre telefonen).
+      const finnes = finnVerdiMedNavn(felt, valg.ny.navn);
+      if (finnes) {
+        rett[feltnavn] = finnes.id;
+      } else {
+        const vRef = doc(collection(db, 'verdier'));
+        batch.set(vRef, lagVerdiData(felt, valg.ny));
+        rett[feltnavn] = vRef.id;
+      }
+    }
+  }
+
+  if (rettId) batch.update(rettRef, rett);
+  else batch.set(rettRef, rett);
+  send(batch.commit());
+  return rettRef.id;
+}
+
+function lagVerdiData(felt, { navn, kategori, fullkorn }) {
+  const v = { navn: pentNavn(navn), felt, opprettet: serverTimestamp() };
+  if (felt === 'hoveddel') v.kategori = kategori || null;
+  if (felt === 'tilbehor') v.fullkorn = Boolean(fullkorn);
+  return v;
+}
+
+// Endrer bare skår (brukes også fra «I dag»).
+export function lagreSkaar(rettId, endringer) {
+  send(updateDoc(doc(db, 'retter', rettId), { ...endringer, endret: serverTimestamp() }));
+}
+
+export function slettRett(rettId) {
+  send(deleteDoc(doc(db, 'retter', rettId)));
+}
+
+export function oppdaterVerdi(verdiId, endringer) {
+  const e = { ...endringer };
+  if (e.navn != null) e.navn = pentNavn(e.navn);
+  send(updateDoc(doc(db, 'verdier', verdiId), e));
+}
+
+export function slettVerdi(verdiId) {
+  send(deleteDoc(doc(db, 'verdier', verdiId)));
+}
+
+// Brukes av planen i steg 3.
+export function lagrePlandag(dato, data) {
+  send(setDoc(doc(db, 'plan', dato), { ...data, endret: serverTimestamp() }));
+}
+
+export function slettPlandag(dato) {
+  send(deleteDoc(doc(db, 'plan', dato)));
+}

@@ -1,0 +1,126 @@
+// Skjema for å lage eller redigere en rett. Brukes fra Kartotek, og fra Plan i steg 3.
+//
+//   aapneRettskjema({ rettId, startNavn, vedLagret: (id) => ... })
+
+import { el, tegn, aapneArk, knapperad, melding } from './ui.js';
+import { verdivelger } from './verdivelger.js';
+import {
+  hentRett, hentRetter, lagreRett, slettRett, historikk, antallIPlan,
+} from './data.js';
+import { FELT, RETTFELT, SKAAR, PASSER, normaliser } from './modell.js';
+import { kortDato } from './dato.js';
+
+export function skaarvelger({ verdi, etikett, vedEndring }) {
+  return knapperad({
+    etikett,
+    klasse: 'skaarrad',
+    kanTommes: true,
+    verdi,
+    vedEndring,
+    valg: SKAAR.map((s) => ({ id: s.id, etikett: s.emoji, ariaEtikett: `${etikett}: ${s.navn}` })),
+  });
+}
+
+export function aapneRettskjema({ rettId = null, startNavn = '', vedLagret } = {}) {
+  const rett = hentRett(rettId);
+  const ark = aapneArk({ tittel: rett ? 'Rediger rett' : 'Ny rett' });
+
+  const navn = el('input', {
+    id: 'rett-navn', type: 'text', autocomplete: 'off', autocapitalize: 'sentences',
+    enterkeyhint: 'next', placeholder: 'F.eks. Laks med ris og brokkolini',
+  });
+  navn.value = rett ? rett.navn : startNavn;
+
+  const velgere = {};
+  for (const f of FELT) {
+    const id = rett && rett[RETTFELT[f.id]];
+    velgere[f.id] = verdivelger({ felt: f.id, etikett: f.navn, valg: id ? { id } : null });
+  }
+
+  const passer = knapperad({
+    etikett: 'Passer til',
+    verdi: rett ? rett.passer : 'begge',
+    valg: PASSER.map((p) => ({ id: p.id, etikett: p.navn })),
+  });
+  const voksne = skaarvelger({ etikett: 'Voksne', verdi: rett ? rett.skarVoksne : null });
+  const barn = skaarvelger({ etikett: 'Barn', verdi: rett ? rett.skarBarn : null });
+
+  const lenke = el('input', { id: 'rett-lenke', type: 'url', inputmode: 'url', autocomplete: 'off', placeholder: 'https://' });
+  lenke.value = rett ? rett.lenke || '' : '';
+  const notat = el('textarea', { id: 'rett-notat', rows: 3 });
+  notat.value = rett ? rett.notat || '' : '';
+
+  const feil = el('p', { class: 'feil', role: 'alert' });
+
+  let historikkTekst = null;
+  if (rett) {
+    const h = historikk(rett.id);
+    historikkTekst = el('p', { class: 'hjelpetekst' },
+      h.antall ? `Spist ${h.antall} ${h.antall === 1 ? 'gang' : 'ganger'}, sist ${kortDato(h.sist)}` : 'Ikke spist ennå');
+  }
+
+  tegn(ark.kropp,
+    el('div', { class: 'felt' }, el('label', { for: 'rett-navn' }, 'Navn på retten'), navn),
+    historikkTekst,
+    FELT.map((f) => velgere[f.id].node),
+    el('div', { class: 'felt' }, el('p', { class: 'etikett' }, 'Passer til'), passer.node),
+    el('div', { class: 'felt' }, el('p', { class: 'etikett' }, 'Voksne'), voksne.node),
+    el('div', { class: 'felt' }, el('p', { class: 'etikett' }, 'Barn'), barn.node),
+    el('div', { class: 'felt' }, el('label', { for: 'rett-lenke' }, 'Lenke (valgfritt)'), lenke),
+    el('div', { class: 'felt' }, el('label', { for: 'rett-notat' }, 'Notat (valgfritt)'), notat),
+    rett && el('button', {
+      type: 'button', class: 'knapp faretekst', onclick: () => slett(),
+    }, 'Slett retten'));
+
+  tegn(ark.bunn, feil, el('button', { type: 'button', class: 'knapp primaer bred', onclick: () => lagre() }, 'Lagre'));
+
+  if (!rett) setTimeout(() => navn.focus(), 50);
+
+  function lagre() {
+    feil.textContent = '';
+    const navnTekst = navn.value.trim();
+    if (!navnTekst) {
+      feil.textContent = 'Retten trenger et navn.';
+      navn.focus();
+      return;
+    }
+    const dublett = hentRetter().find((r) => r.id !== rettId && normaliser(r.navn) === normaliser(navnTekst));
+    if (dublett) {
+      feil.textContent = `Det finnes allerede en rett som heter «${dublett.navn}».`;
+      return;
+    }
+    const felter = {};
+    for (const f of FELT) {
+      const valg = velgere[f.id].hent();
+      if (valg && valg.uavklart) {
+        feil.textContent = `Velg et svar for ${f.navn.toLowerCase()} over.`;
+        velgere[f.id].node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      felter[f.id] = valg;
+    }
+    const id = lagreRett(rettId, {
+      navn: navnTekst,
+      passer: passer.hent(),
+      skarVoksne: voksne.hent(),
+      skarBarn: barn.hent(),
+      lenke: lenke.value,
+      notat: notat.value,
+    }, felter);
+    ark.lukk();
+    melding(rett ? 'Endringene er lagret' : 'Retten er lagt i kartoteket');
+    if (vedLagret) vedLagret(id);
+  }
+
+  function slett() {
+    const iPlan = antallIPlan(rett.id);
+    if (iPlan > 0) {
+      feil.textContent = `Retten står i planen ${iPlan} ${iPlan === 1 ? 'gang' : 'ganger'}, så den kan ikke slettes.`;
+      return;
+    }
+    if (!confirm(`Slette «${rett.navn}»?`)) return;
+    slettRett(rett.id);
+    ark.lukk();
+    melding('Retten er slettet');
+  }
+}

@@ -65,6 +65,8 @@ Navigasjon nederst med fire faner: **I dag**, **Plan**, **Kartotek** og **Utvikl
 - Liste over alle retter med søk og enkle filtre (hoveddelkategori, hverdag/helg).
 - For hver rett vises skårer, «sist spist» og antall ganger spist.
 - Man kan redigere retter og skår når som helst.
+- Egen side **Verdier** (fra knapp nederst i Kartotek): rette navn, kategori og fullkorn. Endringer gjelder alle retter som bruker verdien. Verdier som ingen retter bruker kan slettes.
+- En rett som står i planen kan ikke slettes (historikken ville da forsvunnet).
 
 **Utvikling**
 - Enkle grafer per uke over tid: fiskemiddager (med fet fisk markert), vegetar, rødt kjøtt og bearbeidet kjøtt.
@@ -134,9 +136,12 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 - **Perioder** kan ikke overlappe.
 - **Statuslinjen:** 🥦 = antall middager med grønt, 🌾 = antall middager med fullkornstilbehør.
 - **Publisering:** endringer legges rett i hovedgrenen («main») i repoet `middagsboka`. GitHub Pages publiserer automatisk.
+- **Felter i databasen:** `verdier/{id}`: navn, felt (`hoveddel`|`tilbehor`|`gront`), kategori (`fet_fisk`|`mager_fisk`|`rodt_kjott`|`hvitt_kjott`|`bearbeidet_kjott`|`vegetar`), fullkorn (true/false). `retter/{id}`: navn, hoveddelId, tilbehorId, grontId, passer (`hverdag`|`helg`|`begge`), skarVoksne og skarBarn (`nei`|`ok`|`elsker`|null), lenke, notat. Navn og emojier for kategorier og skår står i `js/modell.js`.
+- **Nye verdier** lagres sammen med retten (i samme operasjon), så det blir ikke liggende igjen verdier fra skjema som ble avbrutt. Navn sammenlignes uten store/små bokstaver; første bokstav gjøres stor.
 - **Grafer:** tegnes som enkel SVG, uten diagrambibliotek.
 - **Service worker:** ikke i første versjon (unngår problemer med at telefonen viser en gammel versjon). Kan legges til senere for å åpne appen helt uten nett.
 
 ## Endringslogg
 - 2026-12-15: Første versjon av spesifikasjonen.
+- 2026-12-15: Steg 1 og 2 ferdig (oppsett, kartotek og verdier).
 - 2026-12-15: Plan godkjent. Lagt til norske helligdager, ikke-overlappende perioder og 🌾 i statuslinjen.
