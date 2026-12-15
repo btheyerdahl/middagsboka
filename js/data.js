@@ -252,6 +252,35 @@ export function slettPeriode(periodeId) {
   send(batch.commit());
 }
 
+// ---------- Unntaksperioder ----------
+
+export function lagreUnntak(unntakId, { navn, start, slutt }) {
+  const ref = unntakId ? doc(db, 'unntak', unntakId) : doc(collection(db, 'unntak'));
+  send(setDoc(ref, { navn, start, slutt, endret: serverTimestamp() }));
+  return ref.id;
+}
+
+// Sletter bare unntaksperioden. Middagene i den blir liggende, og telles med igjen.
+export function slettUnntak(unntakId) {
+  send(deleteDoc(doc(db, 'unntak', unntakId)));
+}
+
+// ---------- Eksport ----------
+
+// Alle data som et vanlig objekt, klart for JSON. Tidsstempler blir tekst.
+export function eksporter() {
+  const tilTekst = (v) => (v && typeof v.toDate === 'function' ? v.toDate().toISOString() : v);
+  const ut = { app: 'Middagsboka', versjon: 1, eksportert: new Date().toISOString() };
+  for (const navn of SAMLINGER) {
+    ut[navn] = [...tilstand[navn].values()].map((obj) => {
+      const kopi = {};
+      for (const [k, v] of Object.entries(obj)) kopi[k] = tilTekst(v);
+      return kopi;
+    });
+  }
+  return ut;
+}
+
 // Bytter innholdet i to dager (flytting). Er den ene dagen tom, blir det en vanlig flytting.
 export function byttPlandager(datoA, datoB) {
   const a = hentPlandag(datoA);

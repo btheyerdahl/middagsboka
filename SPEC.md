@@ -164,12 +164,15 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 - **Publisering:** endringer legges rett i hovedgrenen («main») i repoet `middagsboka`. GitHub Pages publiserer automatisk.
 - **Felter i databasen:** `verdier/{id}`: navn, felt (`hoveddel`|`tilbehor`|`gront`), kategori (`fet_fisk`|`mager_fisk`|`rodt_kjott`|`hvitt_kjott`|`bearbeidet_kjott`|`vegetar`), fullkorn (true/false). `retter/{id}`: navn, hoveddelId, tilbehorId, grontId, passer (`hverdag`|`helg`|`begge`), skarVoksne og skarBarn (`nei`|`ok`|`elsker`|null), lenke, notat. Navn og emojier for kategorier og skår står i `js/modell.js`.
 - **Nye verdier** lagres sammen med retten (i samme operasjon), så det blir ikke liggende igjen verdier fra skjema som ble avbrutt. Navn sammenlignes uten store/små bokstaver; første bokstav gjøres stor.
+- **Unntaksperioder:** `unntak/{id}`: navn, start, slutt. Kan ikke overlappe hverandre, ingen makslengde. Hurtigvalg for navn; «Jul» foreslår 24.12–1.1 og «Påske» palmesøndag–2. påskedag. Dagene får et grått merke med navnet i planen. Sletting fjerner bare unntaket, ikke middagene.
+- **Sikkerhetskopi:** én JSON-fil (`middagsboka-ÅÅÅÅ-MM-DD.json`) med alle samlinger. På iPhone åpnes delingsmenyen («Arkiver i Filer»), ellers lastes filen ned. Det finnes ingen import i v1; filen er en kopi for sikkerhets skyld.
 - **Perioder:** `perioder/{id}`: start, slutt. **Plan:** `plan/{dato}`: type (`middag`|`rest`|`ute`), rettId.
 - **Grafer:** tegnes som enkel SVG, uten diagrambibliotek. Én stolpe per uke (ISO-uke, mandag–søndag), valgbart tidsrom 3 mnd / 6 mnd / 1 år (huskes på telefonen). Fisk vises som stablet stolpe (fet mørk blå, mager lys blå). En uke regnes som unntak når minst 4 av dagene er i en unntaksperiode; den vises som grått felt uten stolpe. Trykk på en uke viser tallene. «Vis som tabell» viser de samme tallene i tekst.
 - **Service worker:** ikke i første versjon (unngår problemer med at telefonen viser en gammel versjon). Kan legges til senere for å åpne appen helt uten nett.
 
 ## Endringslogg
 - 2026-12-15: Første versjon av spesifikasjonen.
+- 2026-12-15: Steg 9 ferdig (unntaksperioder og sikkerhetskopi). Første versjon er komplett.
 - 2026-12-15: Steg 8 ferdig (utvikling).
 - 2026-12-15: Steg 7 ferdig (kostholdsstatus og mål i forslag).
 - 2026-12-15: Steg 6 ferdig (forslag).

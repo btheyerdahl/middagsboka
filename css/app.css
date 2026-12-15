@@ -542,3 +542,12 @@ button.dagrad { cursor: pointer; }
 .tabellvisning th[scope="row"], .tabellvisning thead th:first-child { text-align: left; }
 .forklaring-linje { width: 1.4rem; border-top: 2px dashed var(--tekst-dempet); display: inline-block; }
 .forklaring-baand { width: 1.4rem; height: 0.9rem; background: #EEE6D8; border-top: 2px dashed var(--tekst-dempet); border-bottom: 2px dashed var(--tekst-dempet); display: inline-block; }
+
+/* ---------- Innstillinger: unntaksperioder ---------- */
+.listerad-tekst { display: flex; flex-direction: column; gap: 0.1rem; text-align: left; min-width: 0; }
+.listerad-under { color: var(--tekst-dempet); font-size: 0.95rem; }
+.tidligere { margin-bottom: 0.8rem; }
+.tidligere summary { padding: 0.75rem 0; font-weight: 600; cursor: pointer; }
+.navneforslag { margin: -0.4rem 0 1.1rem; }
+.merke.unntak-merke { background: #E9E6E2; color: var(--tekst); }
+.kort .kort.liste { margin-bottom: 0.8rem; }

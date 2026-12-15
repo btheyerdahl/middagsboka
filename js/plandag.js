@@ -1,7 +1,7 @@
 // Felles visning av én dag i planen. Brukes på «Plan» og «I dag».
 
 import { el } from './ui.js';
-import { hentPlandag, hentRett, hentVerdi } from './data.js';
+import { hentPlandag, hentRett, hentVerdi, unntakFor } from './data.js';
 import { kategori } from './modell.js';
 import { idag, ukedag, kortDato, merkedag, dagtype } from './dato.js';
 
@@ -31,6 +31,7 @@ export function dagInnhold(dato) {
 export function dagRad(dato, { vedTrykk, ekstra } = {}) {
   const innhold = dagInnhold(dato);
   const m = merkedag(dato);
+  const u = unntakFor(dato);
   const erIdag = dato === idag();
   const klasser = ['dagrad', dagtype(dato)];
   if (erIdag) klasser.push('idag');
@@ -42,9 +43,10 @@ export function dagRad(dato, { vedTrykk, ekstra } = {}) {
       el('span', { class: 'dagrad-ukedag' }, ukedag(dato).slice(0, 3)),
       el('span', { class: 'dagrad-dag' }, kortDato(dato))),
     el('span', { class: 'dagrad-innhold' },
-      (erIdag || m) && el('span', { class: 'dagrad-merker' },
+      (erIdag || m || u) && el('span', { class: 'dagrad-merker' },
         erIdag && el('span', { class: 'merke idag-merke' }, 'I dag'),
-        m && el('span', { class: 'merke' }, m.navn)),
+        m && el('span', { class: 'merke' }, m.navn),
+        u && el('span', { class: 'merke unntak-merke' }, u.navn)),
       el('span', { class: 'dagrad-tittel' },
         innhold.emoji && el('span', { 'aria-hidden': 'true' }, `${innhold.emoji} `),
         innhold.tittel),
