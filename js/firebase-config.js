@@ -7,10 +7,10 @@
 // Verdiene limes inn fra Firebase-konsollen: Prosjektinnstillinger → Dine apper → Konfigurasjon.
 
 export const firebaseConfig = {
-  apiKey: 'LIM_INN',
-  authDomain: 'LIM_INN',
-  projectId: 'LIM_INN',
-  storageBucket: 'LIM_INN',
-  messagingSenderId: 'LIM_INN',
-  appId: 'LIM_INN',
+  apiKey: 'AIzaSyAgHAuo_CYOpcwVbZmAIQQ3rsXmWx9NiHI',
+  authDomain: 'middagsboka-b86e8.firebaseapp.com',
+  projectId: 'middagsboka-b86e8',
+  storageBucket: 'middagsboka-b86e8.firebasestorage.app',
+  messagingSenderId: '646671031638',
+  appId: '1:646671031638:web:6ad2166ca178a9ee8dcaf7',
 };
