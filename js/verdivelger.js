@@ -9,9 +9,12 @@
 //   { id }                        – ingrediens som finnes
 //   { ny: { navn, kategori } }    – ny ingrediens
 
-import { el, tegn } from './ui.js?v=1.1';
-import { hentVerdier, hentVerdi, finnVerdiMedNavn, hentKategorier, hentKategori, lagreKategori } from './data.js?v=1.1';
-import { normaliser, pentNavn, TELLER } from './modell.js?v=1.1';
+import { el, tegn, melding } from './ui.js?v=1.2';
+import {
+  hentVerdier, hentVerdi, finnVerdiMedNavn, hentKategorier, hentKategori, lagreKategori, oppdaterVerdi,
+  antallRetterMedVerdi,
+} from './data.js?v=1.2';
+import { normaliser, pentNavn, TELLER } from './modell.js?v=1.2';
 
 const MAKS_FORSLAG = 6;
 
@@ -27,10 +30,12 @@ export function verdiMerke(v) {
 
 // ---------- Velg kategori ----------
 //
-// Knapper for alle kategorier, gruppert, og «+ Ny kategori» nederst.
-// vedValg(kategoriId) kalles når man trykker. valgt = kategorien som er valgt nå.
-export function kategorivelger({ valgt = null, vedValg }) {
+// En nedtrekksliste med alle kategorier, gruppert, og «+ Ny kategori …» nederst.
+// På iPhone åpnes den som et hjul nederst på skjermen.
+// vedValg(kategoriId) kalles når man velger. valgt = kategorien som er valgt nå.
+export function kategorivelger({ valgt = null, vedValg, etikett = 'Kategori' }) {
   const node = el('div', { class: 'kategorivelger' });
+  const NY = '__ny';
 
   function tegnKnapper() {
     const alle = hentKategorier();
@@ -39,16 +44,17 @@ export function kategorivelger({ valgt = null, vedValg }) {
       ['Annet', alle.filter((k) => !k.egen && alle.indexOf(k) >= 6)],
       ['Egne kategorier', alle.filter((k) => k.egen)],
     ];
-    const knapp = (k) => el('button', {
-      type: 'button', class: 'valgknapp', 'aria-pressed': String(k.id === valgt),
-      onclick: () => { valgt = k.id; tegnKnapper(); vedValg(k.id); },
-    }, el('span', { class: 'kategori-emoji', 'aria-hidden': 'true' }, k.emoji), el('span', {}, k.navn));
-    tegn(node,
-      grupper.filter(([, liste]) => liste.length).map(([navn, liste]) => [
-        el('p', { class: 'kategorigruppe' }, navn),
-        el('div', { class: 'knapperad rutenett' }, liste.map(knapp)),
-      ]),
-      el('button', { type: 'button', class: 'knapp lenkeknapp', onclick: visSkjema }, '+ Ny kategori'));
+    const valg = el('select', { 'aria-label': etikett },
+      !valgt && el('option', { value: '', disabled: true, selected: true }, 'Velg kategori …'),
+      grupper.filter(([, liste]) => liste.length).map(([navn, liste]) => el('optgroup', { label: navn },
+        liste.map((k) => el('option', { value: k.id, selected: k.id === valgt }, `${k.emoji} ${k.navn}`)))),
+      el('optgroup', { label: 'Mangler noe?' }, el('option', { value: NY }, '+ Ny kategori …')));
+    valg.addEventListener('change', () => {
+      if (valg.value === NY) { visSkjema(); return; }
+      valgt = valg.value;
+      vedValg(valgt);
+    });
+    tegn(node, valg);
   }
 
   // Lite skjema for en ny kategori, rett i feltet.
@@ -134,13 +140,20 @@ export function ingrediensvelger({ etikett, flere = false, valg = null, plasshol
     tomKnapp.hidden = !input.value;
     if (flere) {
       tegn(brikker, valgte.map((v, i) => el('span', { class: 'ingrediensbrikke' },
-        el('span', {}, `${hentKategori(kategoriFor(v)).emoji} ${navnFor(v)}`),
+        el('button', {
+          type: 'button', class: 'brikke-navn', 'aria-label': `${navnFor(v)}, ${hentKategori(kategoriFor(v)).navn}. Trykk for å endre kategori`,
+          onclick: () => endreKategori(v),
+        }, `${hentKategori(kategoriFor(v)).emoji} ${navnFor(v)}`),
         el('button', {
           type: 'button', class: 'brikke-fjern', 'aria-label': `Fjern ${navnFor(v)}`,
           onclick: () => { valgte.splice(i, 1); oppdater(); },
-        }, '×'))));
+        }, '×'))),
+      valgte.length > 0 && el('p', { class: 'hjelpetekst brikke-hjelp' }, 'Trykk på en ingrediens for å endre kategorien.'));
     } else if (enkelt) {
-      tegn(status, enkelt.ny && el('span', { class: 'verdimerke ny' }, 'Ny'), kategoriMerke(kategoriFor(enkelt)));
+      const valgtNa = enkelt;
+      tegn(status, enkelt.ny && el('span', { class: 'verdimerke ny' }, 'Ny'), kategoriMerke(kategoriFor(enkelt)),
+        el('button', { type: 'button', class: 'knapp lenkeknapp endre-kategori', onclick: () => endreKategori(valgtNa) },
+          'Endre kategori'));
     } else {
       tegn(status);
     }
@@ -192,9 +205,37 @@ export function ingrediensvelger({ etikett, flere = false, valg = null, plasshol
     venter = { navn };
     tegn(sporsmaal,
       el('p', { class: 'sporsmaalstekst' }, `Hva slags ingrediens er «${navn}»?`),
-      kategorivelger({ vedValg: (kategoriId) => velg({ ny: { navn, kategori: kategoriId } }) }));
+      kategorivelger({ etikett: `Kategori for ${navn}`, vedValg: (kategoriId) => velg({ ny: { navn, kategori: kategoriId } }) }));
     sporsmaal.hidden = false;
     if (!flere) { enkelt = null; oppdater(); }
+  }
+
+  // Endre kategorien til en ingrediens som allerede er valgt. For en ingrediens som finnes,
+  // lagres endringen med én gang og gjelder alle retter som bruker den.
+  function endreKategori(v) {
+    venter = null;
+    const navn = navnFor(v);
+    const brukt = v.id ? antallRetterMedVerdi(hentVerdi(v.id) || {}) : 0;
+    tegn(sporsmaal,
+      el('p', { class: 'sporsmaalstekst' }, `Hva slags ingrediens er «${navn}»?`),
+      brukt > 1 && el('p', { class: 'hjelpetekst' }, `Endringen gjelder alle ${brukt} rettene som bruker ${navn.toLowerCase()}.`),
+      kategorivelger({
+        etikett: `Kategori for ${navn}`,
+        valgt: kategoriFor(v),
+        vedValg: (kategoriId) => {
+          if (v.id) {
+            oppdaterVerdi(v.id, { kategori: kategoriId });
+            melding(`${navn} er nå ${hentKategori(kategoriId).navn.toLowerCase()}`);
+          } else {
+            v.ny.kategori = kategoriId;
+          }
+          sporsmaal.hidden = true;
+          setTimeout(oppdater, 50);
+        },
+      }),
+      el('button', { type: 'button', class: 'knapp', onclick: () => { sporsmaal.hidden = true; } }, 'Avbryt'));
+    sporsmaal.hidden = false;
+    sporsmaal.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   // Når teksten er ferdig skrevet: finn ingrediensen, eller spør om den nye.

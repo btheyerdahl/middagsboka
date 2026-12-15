@@ -9,7 +9,7 @@ import {
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
 } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
-import { firebaseConfig } from './firebase-config.js?v=1.1';
+import { firebaseConfig } from './firebase-config.js?v=1.2';
 
 // De Firestore-funksjonene resten av appen bruker.
 export {

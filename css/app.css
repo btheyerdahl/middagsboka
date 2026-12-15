@@ -582,3 +582,15 @@ button.dagrad { cursor: pointer; }
 .kategori-emoji { flex: 0 0 auto; font-size: 1.2rem; }
 .kategorivelger .knapperad.rutenett { display: flex; flex-wrap: wrap; }
 .kategorivelger .valgknapp { flex: 0 1 auto; border-radius: 999px; }
+.brikke-navn {
+  min-height: var(--trykkflate);
+  padding: 0 0.1rem 0 0;
+  font: inherit; font-weight: 600; color: var(--tekst);
+  background: none; border: none; cursor: pointer;
+}
+.ingrediensbrikke { padding-left: 0.7rem; }
+.verdistatus { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.endre-kategori { min-height: var(--trykkflate); color: var(--salvie); font-weight: 700; }
+.brikke-hjelp { flex-basis: 100%; margin: 0.1rem 0 0; font-size: 0.95rem; }
+.kategori-naa { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.verdisporsmaal .kategorivelger + .knapp { margin-top: 0.6rem; }

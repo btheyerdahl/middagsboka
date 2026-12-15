@@ -1,13 +1,13 @@
 // «Ingredienser»: alle ingredienser, gruppert etter kategori. Her kan man rette navn og kategori,
 // slette ingredienser som ingen retter bruker, og lage og endre egne kategorier.
 
-import { el, tegn, aapneArk, knapperad, melding } from '../ui.js?v=1.1';
+import { el, tegn, aapneArk, knapperad, melding } from '../ui.js?v=1.2';
 import {
   abonner, erLastet, hentVerdier, antallRetterMedVerdi, finnVerdiMedNavn, oppdaterVerdi, slettVerdi,
   hentKategorier, hentKategori, antallVerdierMedKategori, lagreKategori, slettKategori,
-} from '../data.js?v=1.1';
-import { normaliser, TELLER } from '../modell.js?v=1.1';
-import { kategorivelger } from '../verdivelger.js?v=1.1';
+} from '../data.js?v=1.2';
+import { normaliser, TELLER } from '../modell.js?v=1.2';
+import { kategorivelger } from '../verdivelger.js?v=1.2';
 
 let sokTekst = '';
 

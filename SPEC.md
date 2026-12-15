@@ -27,7 +27,8 @@ Begge voksne skal kunne se og redigere alt. Kona mi vil oftest bare sjekke hva v
 - Faste kategorier: 🐟 fet fisk, 🐠 mager fisk, 🥩 rødt kjøtt, 🍗 hvitt kjøtt, 🌭 bearbeidet kjøtt, 🌱 vegetarprotein, 🥦 grønnsaker, 🍄 sopp, 🫘 belgvekster, 🍎 frukt og bær, 🌾 fullkorn, 🍚 ris/pasta/brød, 🥔 poteter, 🧀 meieri og egg, 🥜 nøtter og frø, 🫙 saus/krydder/annet.
 - Grønnsaker, sopp, belgvekster og frukt og bær teller som *grønt* (🥦). Fullkorn teller som *fullkorn* (🌾). Poteter regnes ikke som grønnsak.
 - Egne kategorier kan legges til (navn, emoji, teller som grønt / fullkorn / ingen av delene), både fra skjemaet og fra siden «Ingredienser».
-- Første gang en ny ingrediens skrives inn, spør appen om kategori (ett trykk). Deretter huskes det.
+- Første gang en ny ingrediens skrives inn, spør appen om kategori (nedtrekksliste). Deretter huskes det.
+- Kategorien kan endres når som helst: trykk på ingrediensen i rett-skjemaet («Endre kategori» for hovedingrediensen), eller på siden «Ingredienser». Endringen gjelder alle retter.
 - Når man skriver, foreslås eksisterende ingredienser, slik at «kjøttdeig» alltid er samme ingrediens.
 
 **Retter**:
@@ -178,6 +179,7 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 - 2026-12-15: Første versjon av spesifikasjonen.
 - 2026-12-15: Steg 9 ferdig (unntaksperioder og sikkerhetskopi). Første versjon er komplett.
 - 2026-12-15: Versjon 1.1: hovedingrediens + så mange ingredienser man vil, felles ingredienskategorier (også egne), handleoversikt etter kategori.
+- 2026-12-15: Versjon 1.2: kategori velges i nedtrekksliste, og kan endres direkte fra rett-skjemaet.
 - 2026-12-15: Versjon 1.0: versjonsnummer på filene og i Innstillinger.
 - 2026-12-15: Steg 8 ferdig (utvikling).
 - 2026-12-15: Steg 7 ferdig (kostholdsstatus og mål i forslag).
