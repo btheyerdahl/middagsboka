@@ -1,15 +1,52 @@
-// «I dag»: dagens middag og resten av perioden. Bygges ut i steg 3.
+// «I dag» (startsiden): dagens middag stort og tydelig, deretter resten av perioden.
 
 import { el, tegn } from '../ui.js';
-import { idag, pentDato, merkedag, dagtype } from '../dato.js';
+import { abonner, erLastet, periodeForDato, aktuellPeriode } from '../data.js';
+import { idag, pentDato, merkedag, datoerMellom, periodeTekst } from '../dato.js';
+import { dagInnhold, dagRad } from '../plandag.js';
 
 export function vis(beholder) {
-  const dato = idag();
-  const m = merkedag(dato);
-  tegn(beholder,
-    el('section', { class: 'kort dagens' },
+  function tegnSide() {
+    if (!erLastet()) { tegn(beholder, el('p', {}, 'Henter …')); return; }
+    const dato = idag();
+    const m = merkedag(dato);
+    const innhold = dagInnhold(dato);
+    const rett = innhold.rett;
+
+    const dagens = el('section', { class: 'kort dagens' },
       el('p', { class: 'overtekst' }, pentDato(dato)),
-      m && el('p', { class: 'merkelapp' }, m.navn),
-      el('p', { class: 'stor' }, 'Ingen middag planlagt ennå'),
-      el('p', {}, `I dag er det ${dagtype(dato)}. Planlegging kommer i et senere steg.`)));
+      m && el('p', {}, el('span', { class: 'merke' }, m.navn)),
+      innhold.type
+        ? [
+          el('p', { class: 'stor' },
+            innhold.emoji && el('span', { 'aria-hidden': 'true' }, `${innhold.emoji} `),
+            innhold.tittel),
+          innhold.deler && el('p', { class: 'dagens-deler' }, innhold.deler),
+          rett && rett.notat && el('p', { class: 'dagens-notat' }, rett.notat),
+          rett && rett.lenke && el('a', {
+            class: 'knapp', href: rett.lenke, target: '_blank', rel: 'noopener',
+          }, 'Åpne oppskriften'),
+        ]
+        : [
+          el('p', { class: 'stor' }, 'Ingen middag planlagt'),
+          el('a', { class: 'knapp primaer', href: '#plan' }, 'Gå til planen'),
+        ]);
+
+    // Resten av perioden: perioden vi er i, eller neste periode hvis vi er mellom to.
+    const periode = periodeForDato(dato) || aktuellPeriode();
+    let resten = null;
+    if (periode && periode.slutt > dato) {
+      const datoer = datoerMellom(periode.start > dato ? periode.start : dato, periode.slutt).filter((d) => d > dato);
+      if (datoer.length) {
+        resten = el('section', {},
+          el('h2', { class: 'seksjonstittel' },
+            periode.start > dato ? `Neste periode (${periodeTekst(periode.start, periode.slutt)})` : 'Resten av perioden'),
+          el('div', { class: 'dagliste' }, datoer.map((d) => dagRad(d))));
+      }
+    }
+
+    tegn(beholder, dagens, resten);
+  }
+
+  return abonner(tegnSide);
 }

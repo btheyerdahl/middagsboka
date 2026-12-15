@@ -90,14 +90,20 @@ p { margin: 0 0 0.6rem; }
 .overtekst { font-weight: 600; color: var(--tekst-dempet); }
 .overtekst::first-letter { text-transform: uppercase; }
 .stor { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
-.merkelapp {
+.merke {
   display: inline-block;
-  padding: 0.15rem 0.7rem;
+  padding: 0.1rem 0.6rem;
   border-radius: 999px;
   background: var(--terrakotta-lys);
-  color: var(--terrakotta);
-  font-weight: 600;
+  color: var(--feil);
+  font-size: 0.9rem;
+  font-weight: 700;
 }
+.merke.idag-merke { background: var(--salvie); color: #fff; }
+.dagens .stor { margin-top: 0.3rem; }
+.dagens-deler { font-size: 1.1rem; }
+.dagens-notat { font-style: italic; }
+.seksjonstittel { margin-top: 1.5rem; }
 
 /* ---------- Knapper og skjema ---------- */
 
@@ -305,9 +311,10 @@ body.ark-aapent { overflow: hidden; }
   transform: translate(-50%, -1rem);
   text-align: center;
   max-width: calc(100% - 2rem);
-  padding: 0.7rem 1.2rem;
+  padding: 0.5rem 1.1rem;
   color: #fff; background: var(--tekst);
   border-radius: 999px;
+  font-size: 0.95rem;
   font-weight: 600;
   opacity: 0; pointer-events: none;
   transition: opacity 0.2s, transform 0.2s;
@@ -378,3 +385,76 @@ body.ark-aapent { overflow: hidden; }
 .listerad:last-child { border-bottom: none; }
 .listerad-navn { font-weight: 600; }
 .listerad-hoyre { margin-left: auto; color: var(--tekst-dempet); font-size: 0.95rem; white-space: nowrap; }
+
+/* ---------- Plan og dager ---------- */
+
+#innhold:has(.handlingsrad) { padding-bottom: calc(var(--fanehoyde) + env(safe-area-inset-bottom) + 6rem); }
+.handlingsrad {
+  position: fixed; z-index: 20; left: 0; right: 0;
+  bottom: calc(var(--fanehoyde) + env(safe-area-inset-bottom));
+  display: flex; gap: 0.5rem; justify-content: center;
+  padding: 0.6rem 1rem;
+  background: linear-gradient(to top, var(--bakgrunn) 75%, rgba(250, 246, 239, 0));
+}
+.handlingsrad .knapp { flex: 1 1 0; max-width: 20rem; }
+
+.periodehode { display: flex; align-items: center; gap: 0.25rem; margin-bottom: 0.8rem; }
+.ikonknapp.pil {
+  font: inherit; font-size: 2rem; line-height: 1;
+  color: var(--salvie); background: none; border: none; cursor: pointer;
+}
+.ikonknapp.pil:disabled { opacity: 0.25; }
+.periodetittel {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  min-height: var(--trykkflate);
+  font: inherit; color: var(--tekst); background: none; border: none; cursor: pointer;
+}
+.periodetittel-tekst { font-size: 1.35rem; font-weight: 700; }
+.periodetittel-info { color: var(--tekst-dempet); font-size: 0.95rem; }
+
+.dagliste { display: flex; flex-direction: column; gap: 0.5rem; }
+.dagrad {
+  display: flex; align-items: center; gap: 0.9rem;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.6rem 0.9rem;
+  font: inherit; text-align: left; color: var(--tekst);
+  background: var(--flate);
+  border: 2px solid var(--kant);
+  border-radius: var(--radius);
+}
+button.dagrad { cursor: pointer; }
+.dagrad.helg { background: var(--helg); border-color: #E8D6BA; }
+.dagrad.helg .dagrad-ukedag { color: var(--feil); }
+.dagrad.idag { border: 3px solid var(--salvie); }
+.dagrad.tom .dagrad-tittel { color: var(--tekst-dempet); font-weight: 500; }
+.dagrad.forbi { opacity: 0.8; }
+.dagrad-dato { display: flex; flex-direction: column; align-items: center; min-width: 3.6rem; }
+.dagrad-ukedag { font-weight: 700; text-transform: capitalize; }
+.dagrad-dag { font-size: 0.9rem; color: var(--tekst-dempet); white-space: nowrap; }
+.dagrad-innhold { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.dagrad-merker { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.dagrad-tittel { font-weight: 700; font-size: 1.05rem; }
+.dagrad-deler { color: var(--tekst-dempet); font-size: 0.95rem; }
+
+/* Velg middag */
+.sokefelt { margin-top: 1rem; }
+.velgliste { display: flex; flex-direction: column; gap: 0.4rem; }
+.velgoverskrift { font-size: 1rem; margin: 0.8rem 0 0.2rem; color: var(--tekst-dempet); }
+.velgrett {
+  display: flex; align-items: center; gap: 0.8rem;
+  width: 100%; min-height: 3.5rem;
+  padding: 0.5rem 0.9rem;
+  font: inherit; text-align: left; color: var(--tekst);
+  background: var(--flate);
+  border: 2px solid var(--kant);
+  border-radius: 0.9rem;
+  cursor: pointer;
+}
+.velgrett.valgt { border-color: var(--salvie); background: var(--salvie-lys); }
+.velgrett.nyrett { justify-content: center; color: var(--salvie); font-weight: 700; border-style: dashed; border-color: var(--salvie); }
+.velgrett-ikon { font-size: 1.5rem; }
+.velgrett-tekst { display: flex; flex-direction: column; }
+.velgrett-navn { font-weight: 700; }
+.velgrett-info { font-size: 0.9rem; color: var(--tekst-dempet); }
+.ark-bunn .knapperad .knapp { flex: 1 1 0; }

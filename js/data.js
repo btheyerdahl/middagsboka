@@ -11,14 +11,15 @@ import {
   feilmelding,
 } from './firebase.js';
 import { normaliser, pentNavn, RETTFELT } from './modell.js';
-import { idag } from './dato.js';
+import { idag, datoerMellom } from './dato.js';
 
-const SAMLINGER = ['verdier', 'retter', 'plan'];
+const SAMLINGER = ['verdier', 'retter', 'plan', 'perioder'];
 
 const tilstand = {
   verdier: new Map(),
   retter: new Map(),
   plan: new Map(), // nøkkel = dato, f.eks. "2026-12-15"
+  perioder: new Map(),
   lastet: new Set(),
 };
 
@@ -92,6 +93,33 @@ export function hentRett(id) {
 
 export function hentPlan() {
   return tilstand.plan;
+}
+
+export function hentPlandag(dato) {
+  return tilstand.plan.get(dato) || null;
+}
+
+// Perioder sortert etter startdato.
+export function hentPerioder() {
+  return [...tilstand.perioder.values()].sort((a, b) => a.start.localeCompare(b.start));
+}
+
+export function hentPeriode(id) {
+  return (id && tilstand.perioder.get(id)) || null;
+}
+
+export function periodeForDato(dato) {
+  return hentPerioder().find((p) => p.start <= dato && dato <= p.slutt) || null;
+}
+
+// Perioden som er mest aktuell nå: den som inneholder i dag, ellers den neste, ellers den siste.
+export function aktuellPeriode() {
+  const iDag = idag();
+  const perioder = hentPerioder();
+  return periodeForDato(iDag)
+    || perioder.find((p) => p.start > iDag)
+    || perioder[perioder.length - 1]
+    || null;
 }
 
 // Hvor mange retter bruker en verdi?
@@ -196,9 +224,38 @@ export function slettVerdi(verdiId) {
   send(deleteDoc(doc(db, 'verdier', verdiId)));
 }
 
-// Brukes av planen i steg 3.
+export function lagrePeriode(periodeId, { start, slutt }) {
+  const ref = periodeId ? doc(db, 'perioder', periodeId) : doc(collection(db, 'perioder'));
+  send(setDoc(ref, { start, slutt, endret: serverTimestamp() }));
+  return ref.id;
+}
+
+// Sletter perioden og middagene som er planlagt i den.
+export function slettPeriode(periodeId) {
+  const p = hentPeriode(periodeId);
+  if (!p) return;
+  const batch = writeBatch(db);
+  for (const dato of datoerMellom(p.start, p.slutt)) {
+    if (tilstand.plan.has(dato)) batch.delete(doc(db, 'plan', dato));
+  }
+  batch.delete(doc(db, 'perioder', periodeId));
+  send(batch.commit());
+}
+
+// Bytter innholdet i to dager (flytting). Er den ene dagen tom, blir det en vanlig flytting.
+export function byttPlandager(datoA, datoB) {
+  const a = hentPlandag(datoA);
+  const b = hentPlandag(datoB);
+  const batch = writeBatch(db);
+  const kopi = (x) => ({ type: x.type, rettId: x.rettId || null, endret: serverTimestamp() });
+  if (b) batch.set(doc(db, 'plan', datoA), kopi(b)); else batch.delete(doc(db, 'plan', datoA));
+  if (a) batch.set(doc(db, 'plan', datoB), kopi(a)); else batch.delete(doc(db, 'plan', datoB));
+  send(batch.commit());
+}
+
+// En dag i planen: { type: 'middag', rettId } | { type: 'rest' } | { type: 'ute' }
 export function lagrePlandag(dato, data) {
-  send(setDoc(doc(db, 'plan', dato), { ...data, endret: serverTimestamp() }));
+  send(setDoc(doc(db, 'plan', dato), { type: data.type, rettId: data.rettId || null, endret: serverTimestamp() }));
 }
 
 export function slettPlandag(dato) {

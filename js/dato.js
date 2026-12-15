@@ -132,3 +132,17 @@ export function dagtype(nokkel) {
   const m = merkedag(nokkel);
   return m && m.fridag ? 'helg' : 'hverdag';
 }
+
+// "15.–21. des." eller "28. des. – 3. jan."
+export function periodeTekst(start, slutt) {
+  const a = fraNokkel(start);
+  const b = fraNokkel(slutt);
+  if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
+    return `${a.getDate()}.–${kortDato(slutt)}`;
+  }
+  return `${kortDato(start)} – ${kortDato(slutt)}`;
+}
+
+export function antallDager(start, slutt) {
+  return Math.round((fraNokkel(slutt) - fraNokkel(start)) / 86400000) + 1;
+}

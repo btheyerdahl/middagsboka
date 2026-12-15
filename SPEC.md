@@ -47,7 +47,7 @@ Begge voksne skal kunne se og redigere alt. Kona mi vil oftest bare sjekke hva v
 Navigasjon nederst med fire faner: **I dag**, **Plan**, **Kartotek** og **Utvikling**. Innstillinger ligger bak et lite ikon.
 
 **I dag** (startsiden)
-- Dagens middag stort og tydelig, deretter resten av perioden.
+- Dagens middag stort og tydelig (med notat og knapp til oppskriften hvis retten har det), deretter resten av perioden. Er vi mellom to perioder, vises neste periode.
 - Et lite, valgfritt kort for å skåre gårsdagens middag: «Hvordan var tacoen i går?» med store emoji-knapper for voksne og barn. Knappene skal være så store og enkle at en femåring kan trykke selv. Kortet forsvinner når det er skåret eller lukket.
 
 **Plan**
@@ -57,7 +57,9 @@ Navigasjon nederst med fire faner: **I dag**, **Plan**, **Kartotek** og **Utvikl
 - På hver dag kan man velge en rett fra kartoteket (med søk), sette restedag eller ute/annet, eller **opprette en ny rett direkte**: skriv navnet, fyll ut de tre feltene, og retten lagres samtidig i kartoteket.
 - Knappen **«Foreslå»** fyller bare tomme dager. Vekting velges med en enkel bryter: balansert (standard) | voksne | barn.
 - Hver dag har en knapp for nytt forslag, slik at man kan bytte ut én dag.
-- Man kan flytte retter mellom dager.
+- Man kan flytte retter mellom dager: trykk på dagen → «Flytt til annen dag». Har måldagen noe fra før, bytter de plass.
+- Én periode vises om gangen, med piler for forrige/neste. Ny periode foreslås fra dagen etter forrige periode (eller i dag), og en uke fram. En periode kan være høyst 28 dager. Sletter man en periode, slettes middagene i den også.
+- I valget av rett vises først retter som passer dagtypen, så de andre. Retter som allerede er brukt i perioden er merket.
 - Diskret kostholdsstatus under planen.
 - Knappen **«Handleoversikt»** viser hoveddeler, tilbehør og grønt for perioden i tre grupper, sammenslått med antall («Laks ×2»), og har en kopier-knapp. Huskeliste, ikke komplett handleliste.
 
@@ -138,10 +140,12 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 - **Publisering:** endringer legges rett i hovedgrenen («main») i repoet `middagsboka`. GitHub Pages publiserer automatisk.
 - **Felter i databasen:** `verdier/{id}`: navn, felt (`hoveddel`|`tilbehor`|`gront`), kategori (`fet_fisk`|`mager_fisk`|`rodt_kjott`|`hvitt_kjott`|`bearbeidet_kjott`|`vegetar`), fullkorn (true/false). `retter/{id}`: navn, hoveddelId, tilbehorId, grontId, passer (`hverdag`|`helg`|`begge`), skarVoksne og skarBarn (`nei`|`ok`|`elsker`|null), lenke, notat. Navn og emojier for kategorier og skår står i `js/modell.js`.
 - **Nye verdier** lagres sammen med retten (i samme operasjon), så det blir ikke liggende igjen verdier fra skjema som ble avbrutt. Navn sammenlignes uten store/små bokstaver; første bokstav gjøres stor.
+- **Perioder:** `perioder/{id}`: start, slutt. **Plan:** `plan/{dato}`: type (`middag`|`rest`|`ute`), rettId.
 - **Grafer:** tegnes som enkel SVG, uten diagrambibliotek.
 - **Service worker:** ikke i første versjon (unngår problemer med at telefonen viser en gammel versjon). Kan legges til senere for å åpne appen helt uten nett.
 
 ## Endringslogg
 - 2026-12-15: Første versjon av spesifikasjonen.
+- 2026-12-15: Steg 3 ferdig (plan og «I dag»).
 - 2026-12-15: Steg 1 og 2 ferdig (oppsett, kartotek og verdier).
 - 2026-12-15: Plan godkjent. Lagt til norske helligdager, ikke-overlappende perioder og 🌾 i statuslinjen.

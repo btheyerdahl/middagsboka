@@ -1,0 +1,56 @@
+// Felles visning av én dag i planen. Brukes på «Plan» og «I dag».
+
+import { el } from './ui.js';
+import { hentPlandag, hentRett, hentVerdi } from './data.js';
+import { kategori } from './modell.js';
+import { idag, ukedag, kortDato, merkedag, dagtype } from './dato.js';
+
+export const TYPER = {
+  rest: { navn: 'Restedag', emoji: '🥡' },
+  ute: { navn: 'Ute / annet', emoji: '🍴' },
+};
+
+// Hva skal vi ha denne dagen? Gir { type, tittel, emoji, rett, deler }.
+export function dagInnhold(dato) {
+  const p = hentPlandag(dato);
+  if (!p) return { type: null, tittel: 'Ikke planlagt', emoji: '' };
+  if (p.type !== 'middag') return { type: p.type, tittel: TYPER[p.type].navn, emoji: TYPER[p.type].emoji };
+  const rett = hentRett(p.rettId);
+  if (!rett) return { type: 'middag', tittel: '(Slettet rett)', emoji: '🍽️' };
+  const hoveddel = hentVerdi(rett.hoveddelId);
+  const k = hoveddel && kategori(hoveddel.kategori);
+  const deler = ['hoveddelId', 'tilbehorId', 'grontId'].map((f) => hentVerdi(rett[f])).filter(Boolean);
+  return {
+    type: 'middag', tittel: rett.navn, emoji: k ? k.emoji : '🍽️', rett,
+    deler: deler.map((d) => d.navn).join(' · '),
+  };
+}
+
+// Én rad i en liste over dager. Helg og helligdager får varm bakgrunn, i dag får kant.
+export function dagRad(dato, { vedTrykk } = {}) {
+  const innhold = dagInnhold(dato);
+  const m = merkedag(dato);
+  const erIdag = dato === idag();
+  const klasser = ['dagrad', dagtype(dato)];
+  if (erIdag) klasser.push('idag');
+  if (dato < idag()) klasser.push('forbi');
+  if (!innhold.type) klasser.push('tom');
+
+  const barn = [
+    el('span', { class: 'dagrad-dato' },
+      el('span', { class: 'dagrad-ukedag' }, ukedag(dato).slice(0, 3)),
+      el('span', { class: 'dagrad-dag' }, kortDato(dato))),
+    el('span', { class: 'dagrad-innhold' },
+      (erIdag || m) && el('span', { class: 'dagrad-merker' },
+        erIdag && el('span', { class: 'merke idag-merke' }, 'I dag'),
+        m && el('span', { class: 'merke' }, m.navn)),
+      el('span', { class: 'dagrad-tittel' },
+        innhold.emoji && el('span', { 'aria-hidden': 'true' }, `${innhold.emoji} `),
+        innhold.tittel),
+      innhold.deler && el('span', { class: 'dagrad-deler' }, innhold.deler)),
+  ];
+  if (vedTrykk) {
+    return el('button', { type: 'button', class: klasser.join(' '), onclick: () => vedTrykk(dato) }, barn);
+  }
+  return el('div', { class: klasser.join(' ') }, barn);
+}
