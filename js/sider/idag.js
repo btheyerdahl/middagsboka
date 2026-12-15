@@ -1,9 +1,11 @@
-// «I dag» (startsiden): dagens middag stort og tydelig, deretter resten av perioden.
+// «I dag» (startsiden): dagens middag stort og tydelig, kortet for å skåre gårsdagens middag,
+// og resten av perioden.
 
 import { el, tegn } from '../ui.js';
 import { abonner, erLastet, periodeForDato, aktuellPeriode } from '../data.js';
 import { idag, pentDato, merkedag, datoerMellom, periodeTekst } from '../dato.js';
 import { dagInnhold, dagRad } from '../plandag.js';
+import { skaarkort } from '../skaarkort.js';
 
 export function vis(beholder) {
   function tegnSide() {
@@ -45,7 +47,7 @@ export function vis(beholder) {
       }
     }
 
-    tegn(beholder, dagens, resten);
+    tegn(beholder, dagens, skaarkort(), resten);
   }
 
   return abonner(tegnSide);

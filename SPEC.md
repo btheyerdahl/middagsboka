@@ -48,7 +48,10 @@ Navigasjon nederst med fire faner: **I dag**, **Plan**, **Kartotek** og **Utvikl
 
 **I dag** (startsiden)
 - Dagens middag stort og tydelig (med notat og knapp til oppskriften hvis retten har det), deretter resten av perioden. Er vi mellom to perioder, vises neste periode.
-- Et lite, valgfritt kort for å skåre gårsdagens middag: «Hvordan var tacoen i går?» med store emoji-knapper for voksne og barn. Knappene skal være så store og enkle at en femåring kan trykke selv. Kortet forsvinner når det er skåret eller lukket.
+- Et lite, valgfritt kort for å skåre gårsdagens middag: «Hvordan var taco i går?» med store emoji-knapper for voksne og barn. Knappene skal være så store og enkle at en femåring kan trykke selv. Kortet forsvinner når det er skåret eller lukket.
+  - Skåren lagres på retten med én gang (overskriver forrige skår). Eksisterende skår vises som valgt.
+  - Når både voksne og barn har trykket, vises «Takk! 😊» et øyeblikk før kortet forsvinner.
+  - At kortet er ferdig lagres på dagen i planen (`skaarkort: 'ferdig'`), så det forsvinner på begge telefonene.
 
 **Plan**
 - Opprett en ny periode og velg start- og sluttdato.
@@ -146,6 +149,7 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 
 ## Endringslogg
 - 2026-12-15: Første versjon av spesifikasjonen.
+- 2026-12-15: Steg 4 ferdig (skåring).
 - 2026-12-15: Steg 3 ferdig (plan og «I dag»).
 - 2026-12-15: Steg 1 og 2 ferdig (oppsett, kartotek og verdier).
 - 2026-12-15: Plan godkjent. Lagt til norske helligdager, ikke-overlappende perioder og 🌾 i statuslinjen.

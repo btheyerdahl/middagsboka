@@ -123,6 +123,7 @@ p { margin: 0 0 0.6rem; }
   cursor: pointer;
 }
 .knapp.primaer { color: #fff; background: var(--salvie); }
+a.knapp { text-decoration: none; }
 .knapp.bred { width: 100%; }
 .knapp:disabled { opacity: 0.6; }
 .knapp:active { transform: scale(0.98); }
@@ -458,3 +459,19 @@ button.dagrad { cursor: pointer; }
 .velgrett-navn { font-weight: 700; }
 .velgrett-info { font-size: 0.9rem; color: var(--tekst-dempet); }
 .ark-bunn .knapperad .knapp { flex: 1 1 0; }
+
+/* ---------- Skårkort på «I dag» ---------- */
+
+.skaarkort { position: relative; background: var(--terrakotta-lys); border-color: transparent; }
+.skaarkort-tittel { padding-right: 2.5rem; font-size: 1.3rem; }
+.lukkeknapp {
+  position: absolute; top: 0.25rem; right: 0.25rem;
+  width: var(--trykkflate); height: var(--trykkflate);
+  font-size: 1.8rem; line-height: 1; color: var(--tekst);
+  background: none; border: none; cursor: pointer;
+}
+.skaarkort-rad { margin-top: 0.8rem; }
+.skaarkort-hvem { font-weight: 700; margin-bottom: 0.3rem; }
+.stor-skaar .valgknapp { font-size: 2.6rem; min-height: 5rem; border-width: 3px; }
+.stor-skaar .valgknapp[aria-pressed="true"] { background: #fff; border-color: var(--salvie); box-shadow: 0 0 0 3px var(--salvie-lys); }
+.skaarkort-takk { font-size: 1.6rem; font-weight: 700; text-align: center; margin: 1rem 0; }

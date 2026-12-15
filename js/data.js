@@ -258,6 +258,11 @@ export function lagrePlandag(dato, data) {
   send(setDoc(doc(db, 'plan', dato), { type: data.type, rettId: data.rettId || null, endret: serverTimestamp() }));
 }
 
+// Skårkortet for en dag er ferdig (skåret eller lukket). Lagres på dagen, så det forsvinner på begge telefonene.
+export function avsluttSkaarkort(dato) {
+  send(updateDoc(doc(db, 'plan', dato), { skaarkort: 'ferdig' }));
+}
+
 export function slettPlandag(dato) {
   send(deleteDoc(doc(db, 'plan', dato)));
 }
