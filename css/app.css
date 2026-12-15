@@ -503,3 +503,23 @@ button.dagrad { cursor: pointer; }
 }
 .handlingsrad .knapp:not(.primaer) { background: var(--flate); }
 .handlingsrad .knapp { white-space: nowrap; padding-left: 0.8rem; padding-right: 0.8rem; }
+
+/* ---------- Kostholdsstatus ---------- */
+
+.kostholdslinje {
+  display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+  width: 100%;
+  min-height: var(--trykkflate);
+  margin-top: 0.9rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit; color: var(--tekst-dempet);
+  background: none; border: none; cursor: pointer;
+}
+.kostholdslinje-tall { font-size: 1rem; }
+.kostholdslinje-ros { color: var(--salvie); font-weight: 700; }
+.infoliste { list-style: none; margin: 0 0 1rem; padding: 0; background: var(--flate); border: 1px solid var(--kant); border-radius: var(--radius); }
+.infoliste li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--kant); }
+.infoliste li:last-child { border-bottom: none; }
+.punktliste { margin: 0 0 1rem; padding-left: 1.3rem; }
+.punktliste li { margin-bottom: 0.3rem; }
+.ark-kropp h3 { font-size: 1.1rem; margin-top: 1rem; }

@@ -13,13 +13,14 @@ import {
 import { normaliser, pentNavn, RETTFELT } from './modell.js';
 import { idag, datoerMellom } from './dato.js';
 
-const SAMLINGER = ['verdier', 'retter', 'plan', 'perioder'];
+const SAMLINGER = ['verdier', 'retter', 'plan', 'perioder', 'unntak'];
 
 const tilstand = {
   verdier: new Map(),
   retter: new Map(),
   plan: new Map(), // nøkkel = dato, f.eks. "2026-12-15"
   perioder: new Map(),
+  unntak: new Map(), // unntaksperioder (jul, påske, ferie): { navn, start, slutt }
   lastet: new Set(),
 };
 
@@ -120,6 +121,15 @@ export function aktuellPeriode() {
     || perioder.find((p) => p.start > iDag)
     || perioder[perioder.length - 1]
     || null;
+}
+
+export function hentUnntak() {
+  return [...tilstand.unntak.values()].sort((a, b) => a.start.localeCompare(b.start));
+}
+
+// Unntaksperioden en dato ligger i, eller null.
+export function unntakFor(dato) {
+  return hentUnntak().find((u) => u.start <= dato && dato <= u.slutt) || null;
 }
 
 // Hvor mange retter bruker en verdi?

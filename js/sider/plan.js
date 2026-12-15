@@ -6,6 +6,7 @@ import {
   hentPlandag, lagrePlandag, lagrePlandager, slettPlandag, byttPlandager, hentRetter, hentVerdi, historikk,
 } from '../data.js';
 import { foreslaaPeriode, foreslaaDag } from '../forslag.js';
+import { status, periodemaal, snitt, ukemaal, KOSTRAAD, SNITT_UKER } from '../kosthold.js';
 import {
   idag, leggTilDager, datoerMellom, pentDato, kortDato, periodeTekst, antallDager, dagtype, merkedag,
 } from '../dato.js';
@@ -24,9 +25,9 @@ let tegnPaaNytt = () => {};
 // Vekting for forslag: 'balansert' | 'voksne' | 'barn'. Huskes på telefonen.
 let vekting = localStorage.getItem('middagsboka-vekting') || 'balansert';
 
-// Kostholdsmålet for perioden. Kobles på i steg 7.
-function kostholdsmaal() {
-  return null;
+// Kostholdsmålet for perioden (null de første fire ukene).
+function kostholdsmaal(periode) {
+  return periodemaal(periode);
 }
 
 function foreslaaTommeDager(periode) {
@@ -112,6 +113,7 @@ export function vis(beholder) {
         vedTrykk: (dato) => velgMiddag(dato, periode),
         ekstra: forslagsknapp(periode, d),
       }))),
+      kostholdslinje(periode),
       el('button', { type: 'button', class: 'knapp bred sekundaer', onclick: () => periodeskjema() }, '+ Ny periode'),
       el('div', { class: 'handlingsrad' },
         el('button', {
@@ -124,6 +126,64 @@ export function vis(beholder) {
 
   tegnPaaNytt = tegnSide;
   return abonner(tegnSide);
+}
+
+// ---------- Kostholdsstatus ----------
+
+function kostholdslinje(periode) {
+  const st = status(periode);
+  if (!st) return null;
+  return el('button', {
+    type: 'button', class: 'kostholdslinje', 'aria-label': `${st.lesetekst} Trykk for mer om kosthold.`,
+    onclick: () => kostholdsinfo(periode, st),
+  },
+  el('span', { class: 'kostholdslinje-tall', 'aria-hidden': 'true' }, st.tekst),
+  st.ros && el('span', { class: 'kostholdslinje-ros' }, st.ros));
+}
+
+function kostholdsinfo(periode, st) {
+  const ark = aapneArk({ tittel: 'Om kosthold', lukkTekst: 'Lukk' });
+  const t = st.telling;
+  const s = snitt(periode.start);
+  const tall = (x) => x.toLocaleString('nb-NO', { maximumFractionDigits: 1 });
+  const rad = (etikett, verdi) => el('li', {}, el('span', {}, etikett), el('strong', {}, verdi));
+
+  let maal = null;
+  if (s.oppstart) {
+    maal = el('p', {}, 'De første fire ukene samler appen bare erfaring. Etter det foreslår den små, '
+      + 'gradvise steg ut fra det dere pleier å spise.');
+  } else {
+    const m = ukemaal(s.perUke);
+    maal = el('ul', { class: 'infoliste' },
+      rad('Fisk', `minst ${m.fisk.min} i uka`),
+      rad('… av dem fet fisk', `minst ${m.fetFisk.min}`),
+      rad('Vegetar', `minst ${m.vegetar.min} i uka`),
+      rad('Rødt kjøtt', `høyst ${m.rodt.maks} i uka`),
+      rad('Bearbeidet kjøtt', `høyst ${m.bearbeidet.maks} i uka`));
+  }
+
+  tegn(ark.kropp,
+    el('h3', {}, `Denne perioden (${periodeTekst(periode.start, periode.slutt)})`),
+    el('ul', { class: 'infoliste' },
+      rad('🐟 Fisk', `${t.fisk}`), rad('… av dem fet fisk', `${t.fetFisk}`), rad('🌱 Vegetar', `${t.vegetar}`),
+      rad('🥩 Rødt kjøtt', `${t.rodt}`), rad('🌭 Bearbeidet kjøtt', `${t.bearbeidet}`),
+      rad('🥦 Med grønt', `${t.gront}`), rad('🌾 Med fullkorn', `${t.fullkorn}`)),
+    !s.oppstart && [
+      el('h3', {}, `Vanlig hos dere (snitt per uke, siste ${SNITT_UKER} uker)`),
+      el('ul', { class: 'infoliste' },
+        rad('🐟 Fisk', tall(s.perUke.fisk)), rad('… av dem fet fisk', tall(s.perUke.fetFisk)),
+        rad('🌱 Vegetar', tall(s.perUke.vegetar)), rad('🥩 Rødt kjøtt', tall(s.perUke.rodt)),
+        rad('🌭 Bearbeidet kjøtt', tall(s.perUke.bearbeidet))),
+    ],
+    el('h3', {}, 'Et lite steg videre'),
+    maal,
+    !s.oppstart && el('p', { class: 'hjelpetekst' }, 'Forslagene tar litt hensyn til dette, mest på hverdager.'),
+    el('h3', {}, 'Helsedirektoratets råd'),
+    el('ul', { class: 'punktliste' }, Object.values(KOSTRAAD).map((r) => el('li', {}, r.tekst))),
+    el('p', { class: 'hjelpetekst' },
+      'Restedager, ute/annet og dager i unntaksperioder telles ikke med. Tallene er bare til hjelp – '
+      + 'det viktigste er at dere spiser middag sammen.'));
+  ark.bunn.remove();
 }
 
 // ---------- Ny eller endret periode ----------

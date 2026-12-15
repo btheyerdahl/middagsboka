@@ -104,7 +104,7 @@ Detaljer:
 - Tid siden sist: ett poeng per 14 dager, maks 3. Aldri spist: 1,5.
 - Variasjon: samme rett i perioden −20 (brukes bare hvis det ikke finnes andre), samme tilbehør dagen før/etter −6, samme hoveddelkategori dagen før −1, to dager før −5.
 - Tilfeldighet: 0–1,5 poeng.
-- Kostholdsmål: +2,5 på hverdag / +0,75 i helg for kategorier vi trenger mer av, tilsvarende minus for det vi har nok av (kobles på i steg 7).
+- Kostholdsmål: +2,5 på hverdag / +0,75 i helg for kategorier vi trenger mer av, tilsvarende minus for det vi har nok av.
 
 ## Kosthold: tonen er viktigst
 Appen skal hjelpe, ikke kjefte. Ingen røde varsler, ingen advarsler og ingen moralisering.
@@ -118,6 +118,14 @@ Appen skal hjelpe, ikke kjefte. Ingen røde varsler, ingen advarsler og ingen mo
 **Status under planen:** én rolig linje, for eksempel «🐟 2 (1 fet) · 🌱 1 · 🥩 3 · 🥦 4». Når vi gjør det bedre enn snittet, kan appen gi kort ros, for eksempel «Mer fisk enn vanlig denne uka 👍». Når vi gjør det dårligere, sier den ingenting.
 
 **Unntaksperioder:** ingen status og ingen dytt, og de påvirker ikke snittet. Rettene og skårene registreres likevel.
+
+**Slik er det bygget (`js/kosthold.js`):**
+- Statuslinjen: «🐟 2 (1 fet) · 🌱 1 · 🥩 3 · 🥦 4 · 🌾 2». 🥦 = middager med grønt, 🌾 = middager med fullkornstilbehør. Bearbeidet kjøtt vises ikke i linjen (bare i infoarket og grafene).
+- Trykk på linjen åpner «Om kosthold»: tall for perioden, eget snitt, «Et lite steg videre» (ukens mål) og Helsedirektoratets råd. Nøytral tone.
+- Ros vises når perioden (omregnet per uke) er minst 0,75 bedre enn snittet. Bare én ros om gangen, i rekkefølgen fisk, vegetar, rødt kjøtt, fet fisk, bearbeidet. «denne uka» for 7-dagersperioder, ellers «i denne perioden».
+- Oppstart = færre enn 28 dager med data (dager med noe i planen, utenom unntak). Da vises status, men ingen ros, og forslagene bruker ikke mål.
+- Mål for «mer»-grupper: snitt rundet ned + 1, men ikke over øvre råd (fisk 3, fet fisk 1, vegetar 2). Mål for «mindre»-grupper over rådet: snitt rundet opp − 1, men ikke under rådet (rødt 2, bearbeidet 0). Allerede innenfor: hold nivået (snitt avrundet).
+- Ukemål regnes om til periodens lengde (dager utenom unntak) og brukes i forslagene.
 
 ## Design
 - Lyst, rolig og litt koselig: varm offwhite bakgrunn, dempede jordfarger (f.eks. salvie, terrakotta) og myke hjørner.
@@ -162,6 +170,7 @@ Etter hvert steg: hva som skal testes, og hvordan endringene publiseres.
 
 ## Endringslogg
 - 2026-12-15: Første versjon av spesifikasjonen.
+- 2026-12-15: Steg 7 ferdig (kostholdsstatus og mål i forslag).
 - 2026-12-15: Steg 6 ferdig (forslag).
 - 2026-12-15: Steg 5 ferdig (handleoversikt).
 - 2026-12-15: Steg 4 ferdig (skåring).

@@ -7,6 +7,7 @@
 
 import { hentRetter, hentVerdi, hentPlandag, hentPlan } from './data.js';
 import { dagtype, idag, leggTilDager, antallDager } from './dato.js';
+import { GRUPPE } from './kosthold.js';
 
 export const VEKTER = {
   // 1. Preferanse: poeng per skår. Ikke skåret regnes som 👌.
@@ -26,6 +27,7 @@ export const VEKTER = {
   aldriSpist: 1.5, // middels
 
   // 3. Kostholdsmål (brukes først når appen har nok data, se kosthold.js).
+  // Fisk og vegetar dyttes mot hverdager; i helgene teller kosthold mindre.
   kostholdHverdag: 2.5,
   kostholdHelg: 0.75,
 
@@ -37,16 +39,6 @@ export const VEKTER = {
 
   // 5. Tilfeldighet: et tilfeldig tall mellom 0 og dette legges til.
   tilfeldighet: 1.5,
-};
-
-// Hoveddelkategori -> kostholdsgruppe
-const GRUPPE = {
-  fet_fisk: ['fisk', 'fetFisk'],
-  mager_fisk: ['fisk'],
-  vegetar: ['vegetar'],
-  rodt_kjott: ['rodt'],
-  bearbeidet_kjott: ['bearbeidet'],
-  hvitt_kjott: [],
 };
 
 function kategoriFor(rett) {
