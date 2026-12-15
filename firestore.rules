@@ -1,13 +1,13 @@
 rules_version = '2';
 
 // Sikkerhetsregler for Middagsboka.
-// Bare den felles kontoen slipper inn. Bytt ut BRUKER_ID med kontoens «Bruker-UID»
+// Bare den felles kontoen slipper inn. Bruker-ID-en under er kontoens «User UID»
 // fra Firebase-konsollen (Authentication → Users).
 
 service cloud.firestore {
   match /databases/{database}/documents {
     match /{dokument=**} {
-      allow read, write: if request.auth != null && request.auth.uid == 'BRUKER_ID';
+      allow read, write: if request.auth != null && request.auth.uid == 'qvU40GFpPKNTDSztWGLlNHWhN0g2';
     }
   }
 }
