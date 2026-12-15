@@ -1,0 +1,179 @@
+/* Middagsboka – utseende
+   Farger og mål er samlet øverst, så de er lette å justere. */
+
+:root {
+  --bakgrunn: #FAF6EF;      /* varm offwhite */
+  --flate: #FFFFFF;
+  --tekst: #2B2622;         /* nesten svart, varm */
+  --tekst-dempet: #554C44;  /* fortsatt god kontrast (over 7:1) */
+  --kant: #E4DACB;
+  --salvie: #4F6B55;        /* hovedfarge, hvit tekst på denne har god kontrast */
+  --salvie-lys: #E3EBE1;
+  --terrakotta: #A9502F;
+  --terrakotta-lys: #F6E3D8;
+  --helg: #F3E7D3;          /* bakgrunn for helgedager */
+  --feil: #8E3A1F;
+
+  --radius: 1rem;
+  --trykkflate: 3rem;       /* minst 48 px */
+  --fanehoyde: 4.25rem;
+}
+
+/* Tekststørrelse som følger iPhonens innstilling (Tekststørrelse i Innstillinger). */
+html { font-size: 106.25%; }                         /* ≈ 17 px i andre nettlesere */
+@supports (font: -apple-system-body) {
+  html { font: -apple-system-body; }                 /* følger iOS-innstillingen */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.0625rem;     /* ≈ 18 px med standard tekststørrelse */
+  line-height: 1.45;
+  color: var(--tekst);
+  background: var(--bakgrunn);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5rem; }
+h2 { font-size: 1.25rem; }
+p { margin: 0 0 0.6rem; }
+
+.laster { padding: 2rem; text-align: center; }
+
+/* ---------- Toppfelt ---------- */
+
+.topp {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 0.5rem) 1rem 0.5rem;
+  background: var(--bakgrunn);
+  border-bottom: 1px solid var(--kant);
+}
+.sidetittel { font-size: 1.5rem; margin: 0; }
+
+.ikonknapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--trykkflate);
+  min-height: var(--trykkflate);
+  font-size: 1.4rem;
+  text-decoration: none;
+  border-radius: 50%;
+}
+
+/* ---------- Innhold ---------- */
+
+#innhold {
+  padding: 1rem 1rem calc(var(--fanehoyde) + env(safe-area-inset-bottom) + 1.5rem);
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.kort {
+  background: var(--flate);
+  border: 1px solid var(--kant);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.dagens { background: var(--salvie-lys); border-color: transparent; }
+.overtekst { font-weight: 600; color: var(--tekst-dempet); }
+.overtekst::first-letter { text-transform: uppercase; }
+.stor { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.merkelapp {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: var(--terrakotta-lys);
+  color: var(--terrakotta);
+  font-weight: 600;
+}
+
+/* ---------- Knapper og skjema ---------- */
+
+.knapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: var(--trykkflate);
+  padding: 0.5rem 1.2rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--salvie);
+  background: var(--flate);
+  border: 2px solid var(--salvie);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.knapp.primaer { color: #fff; background: var(--salvie); }
+.knapp.bred { width: 100%; }
+.knapp:disabled { opacity: 0.6; }
+.knapp:active { transform: scale(0.98); }
+
+label { display: block; font-weight: 600; margin: 0.8rem 0 0.3rem; }
+input, select, textarea {
+  width: 100%;
+  min-height: var(--trykkflate);
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  font-size: max(1rem, 16px); /* under 16 px zoomer iPhone inn ved trykk */
+  color: var(--tekst);
+  background: var(--flate);
+  border: 2px solid var(--kant);
+  border-radius: 0.75rem;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--salvie); }
+:focus-visible { outline: 3px solid var(--terrakotta); outline-offset: 2px; }
+
+.feil { color: var(--feil); font-weight: 600; min-height: 1.45em; margin-top: 0.8rem; }
+
+/* ---------- Innloggingsside ---------- */
+
+.innloggingsside {
+  max-width: 26rem;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 3rem) 1.25rem 2rem;
+}
+.logo { font-size: 2.2rem; color: var(--salvie); }
+.innlogging .knapp { margin-top: 0.4rem; }
+
+/* ---------- Faner nederst ---------- */
+
+.faner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--flate);
+  border-top: 1px solid var(--kant);
+}
+.fane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--fanehoyde);
+  gap: 0.1rem;
+  color: var(--tekst-dempet);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.fane-ikon { font-size: 1.4rem; line-height: 1; padding: 0.15rem 0.9rem; border-radius: 999px; }
+.fane[aria-current="page"] { color: var(--salvie); }
+.fane[aria-current="page"] .fane-ikon { background: var(--salvie-lys); }
