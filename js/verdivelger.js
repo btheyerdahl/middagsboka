@@ -9,12 +9,12 @@
 //   { id }                        – ingrediens som finnes
 //   { ny: { navn, kategori } }    – ny ingrediens
 
-import { el, tegn, melding } from './ui.js?v=1.3';
+import { el, tegn, melding } from './ui.js?v=1.4';
 import {
   hentVerdier, hentVerdi, finnVerdiMedNavn, hentKategorier, hentKategori, lagreKategori, oppdaterVerdi,
   antallRetterMedVerdi,
-} from './data.js?v=1.3';
-import { normaliser, pentNavn, TELLER } from './modell.js?v=1.3';
+} from './data.js?v=1.4';
+import { normaliser, pentNavn, TELLER } from './modell.js?v=1.4';
 
 const MAKS_FORSLAG = 6;
 

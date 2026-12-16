@@ -1,21 +1,21 @@
 // «Plan»: planleggingsperioder og middagene i dem.
 
-import { el, tegn, aapneArk, melding, knapperad } from '../ui.js?v=1.3';
+import { el, tegn, aapneArk, melding, knapperad } from '../ui.js?v=1.4';
 import {
   abonner, erLastet, hentPerioder, hentPeriode, aktuellPeriode, lagrePeriode, slettPeriode,
   hentPlandag, lagrePlandag, lagrePlandager, slettPlandag, byttPlandager, hentRetter, historikk, rettIngredienser,
-} from '../data.js?v=1.3';
-import { foreslaaPeriode, foreslaaDag } from '../forslag.js?v=1.3';
+} from '../data.js?v=1.4';
+import { foreslaaPeriode, foreslaaDag } from '../forslag.js?v=1.4';
 import {
   status, periodemaal, snitt, ukemaal, KOSTRAAD, SNITT_UKER, rettKategori,
-} from '../kosthold.js?v=1.3';
+} from '../kosthold.js?v=1.4';
 import {
   idag, leggTilDager, datoerMellom, pentDato, kortDato, periodeTekst, antallDager, dagtype, merkedag,
-} from '../dato.js?v=1.3';
-import { kategori, normaliser } from '../modell.js?v=1.3';
-import { dagRad, dagInnhold, TYPER } from '../plandag.js?v=1.3';
-import { aapneRettskjema } from '../rettskjema.js?v=1.3';
-import { visHandleoversikt } from '../handleoversikt.js?v=1.3';
+} from '../dato.js?v=1.4';
+import { kategori, normaliser } from '../modell.js?v=1.4';
+import { dagRad, dagInnhold, TYPER } from '../plandag.js?v=1.4';
+import { aapneRettskjema } from '../rettskjema.js?v=1.4';
+import { visHandleoversikt } from '../handleoversikt.js?v=1.4';
 
 const MAKS_DAGER = 28;
 
@@ -335,6 +335,10 @@ function velgMiddag(dato, periode) {
 
   tegn(ark.kropp,
     m && el('p', {}, el('span', { class: 'merke' }, m.navn)),
+    naa && el('button', {
+      type: 'button', class: 'knapp bred flytteknapp', onclick: () => flytt(dato, periode, ark),
+    }, `📅 Flytt «${dagInnhold(dato).tittel}» til en annen dag`),
+    naa && el('p', { class: 'velgoverskrift' }, 'Eller velg noe annet for dagen:'),
     el('div', { class: 'knapperad' },
       Object.entries(TYPER).map(([id, t]) => el('button', {
         type: 'button', class: 'valgknapp', 'aria-pressed': String(Boolean(naa && naa.type === id)),
@@ -344,12 +348,10 @@ function velgMiddag(dato, periode) {
     liste);
 
   if (naa) {
-    tegn(ark.bunn, el('div', { class: 'knapperad' },
-      el('button', { type: 'button', class: 'knapp', onclick: () => flytt(dato, periode, ark) }, 'Flytt til annen dag'),
-      el('button', {
-        type: 'button', class: 'knapp faretekst',
-        onclick: () => { slettPlandag(dato); ark.lukk(); },
-      }, 'Tøm dagen')));
+    tegn(ark.bunn, el('button', {
+      type: 'button', class: 'knapp faretekst bred',
+      onclick: () => { slettPlandag(dato); ark.lukk(); },
+    }, 'Tøm dagen'));
   } else {
     ark.bunn.remove();
   }
@@ -358,10 +360,10 @@ function velgMiddag(dato, periode) {
 // ---------- Flytt en dag ----------
 
 function flytt(fraDato, periode, forrigeArk) {
-  const ark = aapneArk({ tittel: 'Flytt til …' });
+  const ark = aapneArk({ tittel: `Flytt «${dagInnhold(fraDato).tittel}»` });
   const fra = dagInnhold(fraDato);
   tegn(ark.kropp,
-    el('p', {}, `Velg dagen «${fra.tittel}» skal flyttes til. Har den dagen noe fra før, bytter de plass.`),
+    el('p', {}, `Trykk på dagen «${fra.tittel}» skal flyttes til. Står det noe der fra før, bytter de to dagene plass.`),
     el('div', { class: 'dagliste' }, datoerMellom(periode.start, periode.slutt)
       .filter((d) => d !== fraDato)
       .map((d) => dagRad(d, {

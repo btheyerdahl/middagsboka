@@ -1,16 +1,16 @@
 // «Innstillinger»: unntaksperioder, sikkerhetskopi (eksport), forbindelsestest og utlogging.
 
-import { el, tegn, aapneArk, melding } from '../ui.js?v=1.3';
+import { el, tegn, aapneArk, melding } from '../ui.js?v=1.4';
 import {
   db, doc, setDoc, onSnapshot, serverTimestamp, loggUt, innloggetBruker, feilmelding,
-} from '../firebase.js?v=1.3';
+} from '../firebase.js?v=1.4';
 import {
   abonner, erLastet, hentUnntak, lagreUnntak, slettUnntak, eksporter,
-} from '../data.js?v=1.3';
+} from '../data.js?v=1.4';
 import {
   idag, leggTilDager, periodeTekst, antallDager, pentDato, merkedagerForAar,
-} from '../dato.js?v=1.3';
-import { VERSJON } from '../versjon.js?v=1.3';
+} from '../dato.js?v=1.4';
+import { VERSJON } from '../versjon.js?v=1.4';
 
 export function vis(beholder) {
   const unntaksliste = el('div');

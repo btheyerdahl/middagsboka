@@ -595,3 +595,4 @@ button.dagrad { cursor: pointer; }
 .kategori-naa { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 .verdisporsmaal .kategorivelger + .knapp { margin-top: 0.6rem; }
 .bruker-id .kode { font-family: ui-monospace, Menlo, monospace; font-size: 0.95rem; color: var(--tekst); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.flytteknapp { margin-bottom: 0.4rem; border-color: var(--salvie); color: var(--salvie); font-weight: 700; }

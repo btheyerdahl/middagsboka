@@ -5,9 +5,9 @@
 //
 // ALLE VEKTER STÅR HER. Endre tallene for å justere hvordan forslagene blir.
 
-import { hentRetter, hentPlandag, hentPlan, rettIngredienser } from './data.js?v=1.3';
-import { dagtype, idag, leggTilDager, antallDager } from './dato.js?v=1.3';
-import { GRUPPE, rettKategori } from './kosthold.js?v=1.3';
+import { hentRetter, hentPlandag, hentPlan, rettIngredienser } from './data.js?v=1.4';
+import { dagtype, idag, leggTilDager, antallDager } from './dato.js?v=1.4';
+import { GRUPPE, rettKategori } from './kosthold.js?v=1.4';
 
 export const VEKTER = {
   // 1. Preferanse: poeng per skår. Ikke skåret regnes som 👌.
